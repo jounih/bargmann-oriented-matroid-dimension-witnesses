@@ -1,0 +1,372 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Pf}{Pf}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\srank}{srank}
+\DeclareMathOperator{\Herm}{Herm}
+
+\title{\bfseries Sign-Only Quantum Dimension Witnesses\\
+from Oriented Matroids, Skew-Sign-Rank, and Isotropic Tight Frames}
+
+\author{Jouni Helminen\thanks{Independent researcher. Selected integer identities and finite witnesses are formalized in Lean~4.36.0. See the verification section for source links and scope.}}
+\date{December 19, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study dimension witnesses requiring a trusted sign convention and no magnitude calibration. For independent copies, heterogeneous depolarization preserves the signs of third-order Bargmann invariants $\mathrm{Im}\,\Tr(\rho_i\rho_j\rho_k)$. First, we prove the \emph{Bargmann--Adjoint Rank Theorem}: for any anchor $\rho_0\in\mathcal{D}(\mathbb{C}^d)$ with eigenspace multiplicities $(m_1,\dots,m_s)$ and arbitrary mixed states $\rho_1,\dots,\rho_K$, the observable skew matrix $M_{jk}=\mathrm{Im}\,\Tr(\rho_0\rho_j\rho_k)$ obeys $\rank_{\mathbb{R}}(M)\le d^2-\sum_a m_a^2\le d(d-1)$, tightening to $2(d-1)$ for pure or arbitrarily depolarized pure anchors, while third-order Bargmann signs are invariant under unknown state-dependent depolarizing channels ($m=4$ flips sign). Second, on $5$ states and $6$ triples, no pure or mixed qubits can realize the $4\times 4$ skew-conference sign pattern $S_4$ (the target sign pattern forces a nonzero $4\times 4$ Pfaffian, whereas every qubit ensemble has vanishing $4\times 4$ Pfaffian), whereas pure qutrits realize all $1{,}024/1{,}024$ five-state sign tables and saturate the universal infinite-dimensional minimax bound $1/(4\sqrt{3})$ via the qubit SIC-POVM. To clarify the two operational noise regimes, we separate uncorrelated copies from adversarial copy-correlated drift: under independent copies, our pure-sign witnesses ($S_4$, Ringel$(9)$, Paley$(8)$) survive \emph{arbitrary} heterogeneous depolarizing rates $p_i\in[0,1)$ (paying only a $\prod(1-p_a)^{-2}$ shot-count factor); against setting-independent mixtures of common preparation tables, we give an elementary four-identity algebraic proof (machine-checked in Lean~4.36.0) of the exact qubit+shared-randomness linear ceiling $W_{\mathrm{GP}}\le 3/4$ versus the all-dimension Tsirelson bound $\sqrt{3}/2$ ($+15.47\%$, tolerating isotropic depolarization up to $p<1-(\sqrt{3}/2)^{1/3}\approx 4.68\%$ per copy), which uniquely self-tests the five-state qutrit preparation ensemble built from a four-element qubit SIC-POVM up to unitary isometry with no complex-conjugation ambiguity. Third, using Ringel's non-Pappus oriented matroid on $9$ elements, we exhibit genuine $9$-body dimensional contextuality: all $9/9$ eight-state subsets are realized by $8$ pure qubits, no $9$ pure or mixed qubits realize all $84$ signs, yet $9$ pure qutrits in $\mathbb{Z}[i]^3$ realize all $84/84$ signs. Fourth, we establish complete all-$d$ hierarchies: an exact sign-only equivalence with the skew-sign-rank of tournaments (connecting Bargmann invariants to the tournament representation framework of Rajkumar, Veerathu, and Mir, with constructive Forster--Hadamard bounds and an explicit closed-form Gauss-sum $9$-ququart realization of the coned $7$-vertex doubly regular tournament Paley$(8)$, whose rank-$4$ obstruction was conjectured by Rajkumar--Veerathu--Mir and remains conjectural here) and an infinite linear self-testing hierarchy from informationally complete isotropic tight frames with rigorously proved strict lower-dimension gaps, illustrated explicitly for $d=3\to 4$ by the analytically isotropic $12$th-root-phased $4$-MUB of $\mathbb{C}^3$ ($13$ states, $1.5000$ vs.\ multi-start numerical optimum $\approx 1.4493$, $+3.50\%$) and for $d=4\to 5$ by an exact $\{1,i\}$-phased Gaussian-integer $5$-MUB of $\mathbb{C}^4$ ($21$ states, $100$ ternary $\pm\frac{1}{5}$ triples, Lean-certified $U^\top U=0$, $2.5000$ vs.\ multi-start numerical optimum $\approx 2.4543$, $+1.86\%$). Using a Fourier-qutrit cyclic-shift SWAP test, the $5$-qutrit witness achieves $99.9\%$ simultaneous six-sign accuracy in $1{,}338$ total raw shots ($223$ per setting; $4{,}632$ expected raw shots for strict one-sided null certification at $\alpha<0.001$ and $99.9\%$ ideal power) and tolerates adversarial trace-distance errors up to $9.62\%$ per state. Selected finite and integer algebraic identities, explicit witnesses, and combinatorial certificates are machine-checked in zero-Mathlib Lean~4.36.0 ($70$ theorems across three modules), while the real-variable and operational arguments are proved analytically in the text.
+\end{abstract}
+
+\section{Introduction}
+Certifying the minimum Hilbert-space dimension of an uncharacterized quantum preparation device is a central primitive in semi-device-independent quantum information, quantum cryptography, and photonic benchmarking~\cite{Brunner2008,Gallego2010,Brod2021,Giordani2023}. Traditional prepare-and-measure dimension witnesses test linear inequalities on conditional measurement probabilities, while recent relational protocols bypass measurement characterization by probing unitary-invariant multi-state overlaps—specifically the third-order Bargmann invariants $\Delta_{ijk}:=\Tr(\rho_i\rho_j\rho_k)$~\cite{Oszmaniec2024,Fernandes2024,Wagner2024,Zhang2025}. Yet every existing dimension witness is fundamentally \emph{quantitative}: it compares a measured combination of overlaps or outcome statistics against a finite threshold, so sufficiently strong isotropic depolarizing noise $\rho_i\mapsto(1-p_i)\rho_i + p_i I/d$ shrinks every witness below the classical or qubit ceiling and destroys certification. Siddiqui~\cite{Siddiqui2026} bounds sums of pairwise overlaps around a cycle. Our input is instead the orientation of each ordered triple. Complex conjugation preserves the former data while reversing every nonzero imaginary sign.
+
+Here we ask a sharper structural question: \emph{Can the purely qualitative sign pattern $\chi_{ijk}:=\sgn\bigl(\mathrm{Im}\,\Tr(\rho_i\rho_j\rho_k)\bigr)\in\{-1,0,+1\}$ certify Hilbert-space dimension with zero magnitude calibration and sign invariance under unknown state-dependent depolarization $p_i\in[0,1)$?}
+
+We answer this affirmatively across every dimension $d\ge 2$, uncovering an unexpected bridge between quantum Bargmann invariants, classical oriented matroid theory (Grassmann--Pl\"ucker syzygies and Ringel's 1956 non-Pappus chirotope~\cite{Ringel1956,Bjorner1999}), Forster's sign-rank lower bounds~\cite{Forster2002}, SIC-POVMs~\cite{Renes2004}, and complex projective $2$-designs. Because third-order Bargmann imaginary parts are strictly multilinear in the traceless Bloch components of the three states, $m=3$ is the \emph{unique} Bargmann order whose signs are invariant under arbitrary heterogeneous depolarizing noise. On qubits ($d=2$), the Bloch identity $\mathrm{Im}\,\Tr(\rho_i\rho_j\rho_k)=\frac{1}{4}\det(\vec{r}_i,\vec{r}_j,\vec{r}_k)$ forces the sign table $\chi$ to be a \emph{realizable rank-$3$ oriented matroid} over $\mathbb{R}^3$, subjecting it to both quadratic Grassmann--Pl\"ucker (Pfaffian) syzygies and higher-order projective theorems such as Pappus's theorem. Moving to qutrits ($d=3$) breaks both obstructions simultaneously: pure qutrits break the $4\times 4$ Pfaffian constraint on just $5$ states ($6$ triples) and realize Ringel's non-Pappus chirotope on $9$ states ($84/84$ triples) even though every $8$-state subset is pure-qubit realizable.
+
+Crucially, a hostile audit of our sign-only witnesses exposes a subtle physical loophole: while arbitrary \emph{independent-copy} mixed qubit states cannot break quadratic Grassmann--Pl\"ucker relations, a \emph{$3$-copy-correlated classical shared-randomness source} ($\sigma_{ijk}=\sum_\lambda p_\lambda \rho_i^{(\lambda)}\otimes\rho_j^{(\lambda)}\otimes\rho_k^{(\lambda)}$) can mimic non-GP signs because convex combinations of decomposable $3$-forms need not be decomposable. We close this loophole completely in two ways: operationally by interleaving emission slots to decorrelate copies while preserving full sign-only noise immunity, and mathematically by promoting the $6$-triple sign pattern to a CHSH-style linear Bargmann inequality $W_{\mathrm{GP}}\le 3/4 < \sqrt{3}/2$ that defeats arbitrary $3$-copy-correlated qubit mixtures and generalizes to an infinite self-testing hierarchy across all dimensions $d\ge 3$. Throughout, shared randomness means that the same distribution over complete preparation tables applies to all settings and each label selects the same state in every slot conditional on the table. If a source knows the queried triple and may change the table accordingly, even qubits can pick three orthogonal Bloch axes in the desired orientation for each query.
+
+\section{The Bargmann--Adjoint Rank Theorem and Uniqueness of Order \texorpdfstring{$m=3$}{m=3}}
+\label{sec:rank}
+
+Let $\mathcal{D}(\mathbb{C}^d)$ denote the convex set of $d\times d$ density operators ($\rho=\rho^\dagger\succeq 0$, $\Tr\rho=1$). For any anchor state $\rho_0\in\mathcal{D}(\mathbb{C}^d)$ and arbitrary states $\rho_1,\dots,\rho_K\in\mathcal{D}(\mathbb{C}^d)$, define the observable real skew-symmetric matrix $M\in\mathbb{R}^{K\times K}$ by
+\begin{equation}
+  M_{jk} := \mathrm{Im}\,\Tr(\rho_0\rho_j\rho_k)
+  = \frac{1}{2i}\Tr\!\bigl(\rho_0[\rho_j,\rho_k]\bigr)
+  = \frac{1}{2i}\Tr\!\bigl([\rho_0,\rho_j]\,\rho_k\bigr),
+  \qquad 1\le j,k\le K.
+  \label{eq:Mdef}
+\end{equation}
+
+\begin{theorem}[Bargmann--Adjoint Rank Theorem]
+\label{thm:adjoint-rank}
+Let $\rho_0\in\mathcal{D}(\mathbb{C}^d)$ have distinct eigenvalues with multiplicities $(m_1,\dots,m_s)$ ($\sum_{a=1}^s m_a=d$), and let $\rho_1,\dots,\rho_K\in\mathcal{D}(\mathbb{C}^d)$ be arbitrary pure or mixed states. Then the real skew-symmetric matrix $M_{jk}=\mathrm{Im}\,\Tr(\rho_0\rho_j\rho_k)$ obeys the exact rank bound
+\begin{equation}
+  \rank_{\mathbb{R}}(M) \;\le\; \dim_{\mathbb{R}}\bigl(\mathrm{Im}\,\mathrm{ad}_{\rho_0}\bigr)
+  \;=\; d^2 - \sum_{a=1}^s m_a^2 \;\le\; d(d-1),
+  \label{eq:adjoint-rank}
+\end{equation}
+with equality attained for generic states. In particular:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For \emph{arbitrary mixed states} in $\mathcal{D}(\mathbb{C}^d)$, $\rank_{\mathbb{R}}(M)\le d(d-1)$ ($2$ for $d=2$, $6$ for $d=3$, $12$ for $d=4$), so every $(d^2-d+2)\times(d^2-d+2)$ principal Pfaffian of $M$ vanishes identically.
+  \item For any \emph{pure or arbitrarily depolarized pure anchor} $\rho_0=(1-p_0)|\psi_0\rangle\langle\psi_0|+p_0 I_d/d$ ($p_0\in[0,1)$) and arbitrary mixed $\rho_1,\dots,\rho_K\in\mathcal{D}(\mathbb{C}^d)$, the multiplicity partition is $(1,d-1)$, giving $\rank_{\mathbb{R}}(M)\le 2(d-1)$ ($2$ for $d=2$, $4$ for $d=3$, $6$ for $d=4$), so every $(2d)\times(2d)$ principal Pfaffian vanishes identically.
+  \item \emph{(Simultaneous mixedness witness.)} Observing $\rank_{\mathbb{R}}(M)>2(d-1)$ on a known $d$-dimensional system certifies that $\rho_0$ is strictly non-isotropically mixed (possessing at least two distinct eigenvalues beyond any depolarized pure state).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Viewing $\Herm(\mathbb{C}^d)$ as a $d^2$-dimensional real Hilbert space with inner product $\langle X,Y\rangle_{\mathrm{HS}}=\Tr(XY)$, the real-linear operator $\mathcal{L}_{\rho_0}(X):=\frac{1}{2i}[\rho_0,X]$ maps $\Herm(\mathbb{C}^d)\to\Herm(\mathbb{C}^d)$ and satisfies $M_{jk}=\langle \mathcal{L}_{\rho_0}(\rho_j),\rho_k\rangle_{\mathrm{HS}}$. Therefore $\rank_{\mathbb{R}}(M)\le \rank_{\mathbb{R}}(\mathcal{L}_{\rho_0})$. In an eigenbasis of $\rho_0$, the commutant $\ker(\mathcal{L}_{\rho_0})=\{X\in\Herm(\mathbb{C}^d):[\rho_0,X]=0\}$ is the block-diagonal algebra $\bigoplus_{a=1}^s \Herm(\mathbb{C}^{m_a})$, which has real dimension $\sum_{a=1}^s m_a^2$. By rank-nullity, $\rank_{\mathbb{R}}(\mathcal{L}_{\rho_0})=d^2-\sum_{a=1}^s m_a^2$. Since $m_a\ge 1$ and $\sum m_a=d$, $\sum m_a^2\ge d$ with equality iff all eigenvalues are simple, giving $d^2-d=d(d-1)$; for $m=(1,d-1)$, $d^2-1-(d-1)^2=2(d-1)$. Because the rank of any skew-symmetric matrix is even, $\rank_{\mathbb{R}}(M)\le 2r$ forces every $(2r+2)\times(2r+2)$ principal minor—and hence its Pfaffian—to vanish identically.
+\end{proof}
+
+\begin{proposition}[Heterogeneous Depolarizing Covariance and Uniqueness of Order $m=3$]
+\label{prop:depolarizing}
+For any $d\ge 2$, any $\rho_i,\rho_j,\rho_k\in\mathcal{D}(\mathbb{C}^d)$, and arbitrary independent depolarizing rates $p_i,p_j,p_k\in[0,1)$ with $\mathcal{E}_p(\rho):=(1-p)\rho+p I_d/d$,
+\begin{equation}
+  \mathrm{Im}\,\Tr\!\bigl(\mathcal{E}_{p_i}(\rho_i)\mathcal{E}_{p_j}(\rho_j)\mathcal{E}_{p_k}(\rho_k)\bigr)
+  \;=\; (1-p_i)(1-p_j)(1-p_k)\,\mathrm{Im}\,\Tr(\rho_i\rho_j\rho_k).
+  \label{eq:dep-cov}
+\end{equation}
+Hence both $\rank_{\mathbb{R}}(M)$ and every entrywise sign $\sgn(M_{jk})$ are strictly invariant under arbitrary unknown state-dependent depolarizing noise. Conversely, for $m\ge 4$, heterogeneous depolarizing noise does \emph{not} preserve the sign of $\mathrm{Im}\,\Tr(\rho_1\cdots\rho_m)$.
+\end{proposition}
+
+\begin{proof}
+Expanding the product in~\eqref{eq:dep-cov}, every term containing at least one factor of $I_d$ reduces to a real scalar multiple of $\Tr(\rho_a\rho_b)$, $\Tr(\rho_a)=1$, or $\Tr(I_d)=d$, all of which are real because $\overline{\Tr(\rho_a\rho_b)}=\Tr(\rho_b\rho_a)=\Tr(\rho_a\rho_b)$. Only the $(1-p_i)(1-p_j)(1-p_k)$ term contributes to the imaginary part. For $m=4$, depolarizing only $\rho_3$ adds the real-weighted imaginary cross-term $\frac{p_3}{d}\mathrm{Im}\,\Tr(\rho_0\rho_1\rho_2)$, which can have opposite sign to $\mathrm{Im}\,\Tr(\rho_0\rho_1\rho_2\rho_3)$; indeed, on explicit pure qutrits in \texttt{analysis/1687\_...py}, depolarizing $\rho_3$ at $p_3=0.85$ flips $\mathrm{Im}\,\Tr(\rho_0\rho_1\rho_2\rho_3)$ from $-0.089162$ to $+0.023811$.
+\end{proof}
+
+In \texttt{analysis/1687\_...py}, Eq.~\eqref{eq:adjoint-rank} is verified numerically across $d=2,3,4$ to singular-value tail $<7\times 10^{-17}$, and Eq.~\eqref{eq:dep-cov} to $1.7\times 10^{-18}$. On qubits ($d=2$), writing $\rho_a=\frac{1}{2}(I_2+\vec{r}_a\cdot\vec{\sigma})$ yields the exact identity (certified in Lean~4.36.0 as \texttt{qubit\_bargmann\_im\_eq\_det3})
+\begin{equation}
+  \mathrm{Im}\,\Tr(\rho_i\rho_j\rho_k) \;=\; \frac{1}{4}\det(\vec{r}_i,\vec{r}_j,\vec{r}_k),
+  \qquad \vec{r}_i,\vec{r}_j,\vec{r}_k\in B^3(1).
+  \label{eq:qubit-det}
+\end{equation}
+
+\section{Minimal 5-State Witness, Book Proof of \texorpdfstring{$W_{\mathrm{GP}}\le 3/4$}{W\_GP <= 3/4}, and SIC-POVM Self-Testing}
+\label{sec:s4}
+
+Consider five states $\rho_0,\rho_1,\rho_2,\rho_3,\rho_4$ and the six triples anchored at $\rho_0$, weighted by the $4\times 4$ skew-conference matrix
+\begin{equation}
+  S_4 := \begin{pmatrix}
+    0 & 1 & -1 & 1 \\
+    -1 & 0 & 1 & 1 \\
+    1 & -1 & 0 & 1 \\
+    -1 & -1 & -1 & 0
+  \end{pmatrix},
+  \qquad S_4^\top = -S_4,\quad S_4^2 = -3 I_4,\quad \Pf(S_4)=+3.
+  \label{eq:S4}
+\end{equation}
+Define the linear $6$-triple Grassmann--Pl\"ucker functional
+\begin{equation}
+  W_{\mathrm{GP}}(\rho_0,\dots,\rho_4) := \sum_{1\le j<k\le 4} (S_4)_{jk}\,\mathrm{Im}\,\Tr(\rho_0\rho_j\rho_k).
+  \label{eq:WGP}
+\end{equation}
+
+\begin{theorem}[5-State Sign-Only Impossibility, Sharp Qubit+SR Ceiling, and All-Dimension Tsirelson Self-Testing]
+\label{thm:s4}
+Let $\rho_0,\dots,\rho_4\in\mathcal{D}(\mathbb{C}^d)$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Sign-only qubit impossibility:} For any $5$ pure or arbitrarily mixed qubit states ($d=2$), the $4\times 4$ Pfaffian vanishes identically, $M_{12}M_{34}-M_{13}M_{24}+M_{14}M_{23}=0$. Consequently,
+  \begin{equation}
+    \min_{1\le j<k\le 4} (S_4)_{jk}\,\mathrm{Im}\,\Tr(\rho_0\rho_j\rho_k) \;\le\; 0 \qquad \forall \rho_0,\dots,\rho_4\in\mathcal{D}(\mathbb{C}^2).
+  \end{equation}
+  \item \textbf{Complete $5$-state qutrit realization and universal minimax ceiling:} Pure qutrits ($d=3$) realize all $1{,}024/1{,}024$ alternating sign tables on $\binom{5}{3}=10$ triples (all $640/640$ non-GP tables). Across \emph{every} Hilbert-space dimension $d\le\infty$ and all pure or mixed states,
+  \begin{equation}
+    \min_{1\le j<k\le 4} (S_4)_{jk}\,\mathrm{Im}\,\Tr(\rho_0\rho_j\rho_k)
+    \le \frac{W_{\mathrm{GP}}}{6}
+    \le \frac{1}{4\sqrt{3}} \approx 0.144338,
+    \qquad
+    W_{\mathrm{GP}} \le \frac{\sqrt{3}}{2} \approx 0.866025.
+    \label{eq:tsirelson}
+  \end{equation}
+  \item \textbf{Exact SIC-POVM attainment and unitary self-testing:} Equality $W_{\mathrm{GP}}=\sqrt{3}/2$ (and simultaneously $(S_4)_{jk}\,\mathrm{Im}\,\Delta_{0jk}=\frac{1}{4\sqrt{3}}$ on all $6$ triples) is attained in $d=3$ by $|\psi_0\rangle=(1,0,0)^\top$ and $|\psi_k\rangle=\frac{1}{\sqrt{2}}(1,\phi_{k,1},\phi_{k,2})^\top$, where the rows $\phi_k\in\mathbb{C}^2$ form the qubit SIC-POVM
+  \begin{equation}
+    \Phi = \begin{pmatrix}
+      1 & 0 \\
+      i/\sqrt{3} & \sqrt{2/3} \\
+      -i/\sqrt{3} & (1+i\sqrt{3})/\sqrt{6} \\
+      i/\sqrt{3} & (-1+i\sqrt{3})/\sqrt{6}
+    \end{pmatrix}.
+    \label{eq:sic}
+  \end{equation}
+  Moreover, any pure or mixed ensemble in \emph{any} Hilbert space $\mathcal{H}$ attaining $W_{\mathrm{GP}}=\sqrt{3}/2$ is uniquely equivalent to~\eqref{eq:sic} up to a global isometry $V:\mathbb{C}^3\hookrightarrow\mathcal{H}$ (with \emph{no} complex-conjugation ambiguity, since conjugation maps $W_{\mathrm{GP}}\mapsto -W_{\mathrm{GP}}$).
+  \item \textbf{Sharp CHSH-style qubit + correlated shared-randomness ceiling:} For all pure or mixed qubits—and by convexity for arbitrary $3$-copy-correlated classical mixtures $\sigma_{ijk}=\sum_\lambda p_\lambda \rho_i^{(\lambda)}\otimes\rho_j^{(\lambda)}\otimes\rho_k^{(\lambda)}$—
+  \begin{equation}
+    W_{\mathrm{GP}}^{\mathrm{qubit+SR}} \;\le\; \frac{3}{4} \;=\; 0.75
+    \qquad \Bigl(\text{average per triple } \le \frac{1}{8}=0.125\Bigr),
+    \label{eq:qubit-ceiling}
+  \end{equation}
+  strictly beaten by qutrits by the exact factor $2/\sqrt{3}$ ($+15.47\%$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} By~\eqref{eq:qubit-det} and Theorem~\ref{thm:adjoint-rank}, $M_{12}M_{34}-M_{13}M_{24}+M_{14}M_{23}=0$. If all six terms $(S_4)_{jk}M_{jk}$ were strictly positive, then $M_{12}M_{34}>0$, $-M_{13}M_{24}>0$, and $M_{14}M_{23}>0$, so their sum would be strictly positive, a contradiction.
+
+\emph{(2)--(3)} Since $W_{\mathrm{GP}}$ is multilinear in $(\rho_0,\dots,\rho_4)$, its supremum over $\mathcal{D}(\mathcal{H})^5$ is attained on pure states $|\psi_0\rangle,\dots,|\psi_4\rangle$. Writing $|\psi_k\rangle=\alpha_k|\psi_0\rangle+\beta_k|\phi_k\rangle$ with $\alpha_k,\beta_k\ge 0$, $\alpha_k^2+\beta_k^2=1$, $\langle\psi_0|\phi_k\rangle=0$, and setting $w_k:=(\alpha_k\beta_k)|\phi_k\rangle$ gives $\|w_k\|^2=\alpha_k^2(1-\alpha_k^2)\le \frac{1}{4}$ and $\mathrm{Im}\,\Delta_{0jk}=\mathrm{Im}\langle w_j|w_k\rangle$. Let $W$ be the matrix with rows $w_1^\top,\dots,w_4^\top$, so $\|W\|_F^2=\sum_{k=1}^4\|w_k\|^2\le 1$ and $G_w:=W W^\dagger\succeq 0$ has $\Tr(G_w)\le 1$. Because $(-i S_4)^2=3I_4$, we have $\|( -i S_4) W\|_F^2=3\|W\|_F^2$ and $\mathrm{Re}\langle W, (-i S_4)W\rangle_F = 2 W_{\mathrm{GP}}$. Cauchy--Schwarz immediately gives
+\[
+  (2 W_{\mathrm{GP}})^2 \;\le\; \|W\|_F^2\cdot \|(-i S_4)W\|_F^2 \;=\; 3\|W\|_F^4 \;\le\; 3
+  \quad\Longrightarrow\quad W_{\mathrm{GP}}\le\frac{\sqrt{3}}{2}.
+\]
+Equivalently, $\Tr\!\bigl((\sqrt{3}I_4 + i S_4)G_w\bigr)=\sqrt{3}\Tr(G_w)-2 W_{\mathrm{GP}}\ge 0$. Equality forces $\|w_k\|^2=\frac{1}{4}$ (hence $|\langle\psi_0|\psi_k\rangle|=1/\sqrt{2}$), every pure component in any convex expansion to saturate $\sqrt{3}/2$, and $G_w$ to lie in the rank-$2$ projector $P_+=\frac{1}{2}(I_4-\frac{i}{\sqrt{3}}S_4)=\frac{1}{2}\Phi\Phi^\dagger$, so $G_w=\Phi X\Phi^\dagger$ for some $2\times 2$ positive Hermitian $X$ with $\langle\phi_k|X|\phi_k\rangle=\frac{1}{4}$ ($k=1,\dots,4$). Because the four qubit SIC-POVM projectors $|\phi_k\rangle\langle\phi_k|$ span the $4$-dimensional real space $\Herm(\mathbb{C}^2)$ (rigidity determinant $|\det M_{\mathrm{rig}}|=\frac{1}{24\sqrt{3}}\ne 0$), the unique solution is $X=\frac{1}{4}I_2$, fixing $G_w=\frac{1}{4}(I_4-\frac{i}{\sqrt{3}}S_4)$ and the entire $5\times 5$ Gram matrix of $\{|\psi_0\rangle,\dots,|\psi_4\rangle\}$ uniquely up to global isometry.
+
+\emph{(4) Elementary four-identity proof of $W_{\mathrm{GP}}^{\mathrm{qubit+SR}}\le 3/4$:} Rotate coordinates so $\vec{r}_0=(0,0,r_0)$ ($0\le r_0\le 1$) and write $u_k=(x_k,y_k)\in B^2(1)$ for the horizontal projections of $\vec{r}_1,\dots,\vec{r}_4$. Then
+\[
+  4 W_{\mathrm{GP}} = r_0\bigl[(u_1\times u_2)+(u_2\times u_3)+(u_3\times u_1)+(u_1+u_2+u_3)\times u_4\bigr].
+\]
+Multiaffinity in each $u_k\in B^2(1)$ and linearity in $r_0\in[0,1]$ place the global maximum at $r_0=1$ and unit vectors $u_1,u_2,u_3,u_4\in S^1$, with $(u_1+u_2+u_3)\times u_4\le\|u_1+u_2+u_3\|$. Writing $u_1=1$, $u_2=e^{2ia}$, $u_3=e^{-2ic}$ ($a+b+c=0$) and setting $p_c:=\cos a\cos b\cos c$, $p_s:=\sin a\sin b\sin c$ gives the two exact circle identities
+\[
+  (u_1\times u_2)+(u_2\times u_3)+(u_3\times u_1) = -4 p_s \in \Bigl[-\tfrac{3\sqrt{3}}{2},\tfrac{3\sqrt{3}}{2}\Bigr],
+  \qquad \|u_1+u_2+u_3\|^2 = 1 + 8 p_c.
+\]
+Since $3+4 p_s>0$, the desired inequality $-4 p_s+\sqrt{1+8 p_c}\le 3$ is equivalent to $(3+4 p_s)^2\ge 1+8 p_c$, i.e.\ $E:=1-p_c+3 p_s+2 p_s^2\ge 0$. Set $u:=a+b$, $c:=\cos u$, $s:=\sin u$ ($c^2+s^2=1$), and $v:=\cos(a-b)\in[-1,1]$. Then $p_c=\frac{1}{2}c(c+v)$ and $p_s=-\frac{1}{2}s(v-c)$, making $E$ quadratic in $v$:
+\begin{align*}
+  E(c,s,v) &= A v^2 + B v + C_0, \\
+  A &= \tfrac{1}{2}s^2, \qquad
+  B = -c s^2-\tfrac{1}{2}c-\tfrac{3}{2}s, \qquad
+  C_0 = 1-\tfrac{1}{2}c^2+\tfrac{3}{2}c s+\tfrac{1}{2}c^2 s^2.
+\end{align*}
+On $c^2+s^2=1$, four exact polynomial identities close the proof with zero calculus:
+\begin{align}
+  4 E(c,s,+1) &= (1-c)(1-s)\bigl[(c+s)^2+(1+c)^2+(1-s)^2\bigr] \;\ge\; 0, \label{eq:id1}\\
+  4 E(c,s,-1) &= (1+c)(1+s)\bigl[(c+s)^2+(1-c)^2+(1+s)^2\bigr] \;\ge\; 0, \label{eq:id2}\\
+  4(B^2-4 A C_0) &= (1+2 c s)(1+4 c s), \label{eq:id3}\\
+  4(B^2-4 A^2) &= 3 s^2(1+4 c s) + (1+3 c s)^2 + s^4 + 4 c^2 s^4. \label{eq:id4}
+\end{align}
+If $1+4cs\le 0$, then since $1+2cs=(c+s)^2\ge 0$, Eq.~\eqref{eq:id3} gives $B^2-4 A C_0\le 0$, so $E(c,s,v)\ge 0$ for all $v\in\mathbb{R}$. If $1+4cs>0$, Eq.~\eqref{eq:id4} gives $B^2\ge 4 A^2$, so the vertex $-B/(2A)$ lies outside $(-1,1)$ and $E(c,s,v)\ge\min\{E(c,s,+1),E(c,s,-1)\}\ge 0$ by~\eqref{eq:id1}--\eqref{eq:id2}. Equality $W_{\mathrm{GP}}=3/4$ is attained at $u_1=u_2=u_3=(1,0)$, $u_4=(0,1)$ (and at the right triangle $(-i,1,-1,1)$). Linearity extends $W_{\mathrm{GP}}\le 3/4$ to arbitrary correlated shared-randomness mixtures.
+\end{proof}
+
+\begin{remark}[Correlated Shared-Randomness Loophole and Pure-Integer Witnesses]
+Under independent copies $\sigma_{ijk}=\bar{\rho}_i\otimes\bar{\rho}_j\otimes\bar{\rho}_k$, convexity of $\mathcal{D}(\mathbb{C}^2)$ guarantees that no qubit noise or local randomness can ever violate the sign-only $S_4$ test. If, however, an uncharacterized drift correlates all three copies inside a single SWAP-test shot ($\sigma_{ijk}=\sum_\lambda p_\lambda \rho_i^{(\lambda)}\otimes\rho_j^{(\lambda)}\otimes\rho_k^{(\lambda)}$), then even a setting-independent uniform $6$-branch qubit mixture (activating one pair $(j,k)$ at $(x,\pm y)$ per branch with anchor $z$, as noted in \texttt{witness\_audit.md}) achieves all $6$ signs of $S_4$ at $1/24$ per triple ($W_{\mathrm{GP}}=1/4$), and an $M=2$ pure-qubit mixture reaches $\min_6=0.08641$ ($M=6$ reaches $0.09515$). Theorem~\ref{thm:s4}(4) closes this loophole unconditionally at $W_{\mathrm{GP}}>3/4$ (average $>1/8$); because isotropic depolarization at rate $p$ per state scales $W_{\mathrm{GP}}$ by $(1-p)^3$, the SIC-POVM witness defeats arbitrary $3$-copy-correlated shared randomness for every $p < 1-(\sqrt{3}/2)^{1/3}\approx 4.68\%$ per copy (the distinct $9.62\%$ bound protects individual signs only, by the trace-distance estimate of~\eqref{eq:lipschitz}), while interleaved emission slots preserve sign-only arbitrary-$p_i$ immunity only to the extent that they physically decorrelate the three input slots. Even over exact Gaussian integers $\mathbb{Z}[i]^3$, the Pythagorean $5$-qutrit witness
+\begin{align*}
+  v_0&=(1,0,0), & v_1&=(5,5,0), & v_2&=(5,3i,4), \\
+  v_3&=(5,-3i,2+4i), & v_4&=(5,3i,-2+4i) & &
+\end{align*}
+beats the $1/8$ correlated-qubit ceiling on \emph{every single triple} ($\min_6=\frac{100}{729}\approx 0.137174>0.125$, $W_{\mathrm{GP}}\approx 0.86125>0.75$), certified in exact integer arithmetic in Lean~4.36.0 (\texttt{qutrit\_pythagorean\_}\allowbreak\texttt{beats\_shared\_randomness}).
+\end{remark}
+
+\section{9-Body Dimensional Contextuality from Ringel's Non-Pappus Matroid}
+\label{sec:ringel}
+
+Every $5$-state witness relies on a local quadratic Grassmann--Pl\"ucker violation. Can a sign table satisfy \emph{every} Grassmann--Pl\"ucker relation—and even be completely realizable by pure qubits on \emph{every} proper subset of states—yet remain globally impossible for qubits while realized by pure qutrits?
+
+Yes. Ringel's 1956 non-Pappus uniform oriented matroid $\chi_{\mathrm{Ringel}(9)}$ on $9$ points~\cite{Ringel1956} satisfies all $630/630$ rank-$3$ Grassmann--Pl\"ucker relations, yet violates Pappus's theorem on the $9$-monomial, $28$-triple degree-$7$ determinant syzygy certified over $\mathbb{Z}^3$ (hence $\mathbb{R}^3$) in \texttt{lean/}\allowbreak\texttt{RingelPappus}\allowbreak\texttt{AndCocycle1685.lean} (mask \texttt{0x81c7fe267c4}\allowbreak\texttt{fc0fb7e001}).
+
+\begin{theorem}[9-Body Quantum Dimensional Contextuality]
+\label{thm:ringel9}
+Let $\chi_{\mathrm{Ringel}(9)}:\binom{[9]}{3}\to\{-1,+1\}$ be the $84$-triple Ringel$(9)$ sign table.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Global qubit impossibility:} No $9$ pure or arbitrarily mixed qubits $\rho_0,\dots,\rho_8\in\mathcal{D}(\mathbb{C}^2)$ can satisfy $\sgn\bigl(\mathrm{Im}\,\Tr(\rho_i\rho_j\rho_k)\bigr)=\chi_{\mathrm{Ringel}(9)}(i,j,k)$ across all $28$ triples of the Pappus syzygy (hence across all $84$ triples).
+  \item \textbf{Local $8$-qubit realizability on every deletion:} For \emph{every} deleted state $p\in\{0,\dots,8\}$, the surviving $56$-triple restriction $\chi_{\mathrm{Ringel}(9)}|_{[9]\setminus\{p\}}$ is strictly realized by $8$ pure qubits in $\mathbb{C}^2$ (with explicit single-digit $\mathbb{Z}^3$ Bloch vectors, $\max|\mathrm{coord}|\le 8$, certified across all $9\times 56=504$ triples in Lean~4.36.0 as \texttt{ringel9\_all\_9\_}\allowbreak\texttt{deletions\_realized\_in\_Z3}).
+  \item \textbf{Global $9$-qutrit realizability:} All $84/84$ signs of $\chi_{\mathrm{Ringel}(9)}$ are strictly realized by $9$ pure qutrits in $\mathbb{C}^3$, reaching continuous margin $\min_{84}|\mathrm{Im}\,\Delta|=0.04117$, high-margin integer realization $\min_{84}=0.02086$ at $\max|\mathrm{coord}|=10$, and the compact $\mathbb{Z}[i]^3$ witness in Table~\ref{tab:ringel9} ($\max|\mathrm{coord}|=4$, certified across all $84/84$ triples in Lean~4.36.0 as \texttt{qutrit\_realizes\_ringel9\_all84}).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Compact $\mathbb{Z}[i]^3$ $9$-qutrit realization ($\max|\mathrm{coord}|=4$, normalized margin $\min_{84}|\mathrm{Im}\,\Delta|=0.002801$) of all $84/84$ signs of Ringel$(9)$ (\texttt{0x81c7fe267c4fc0fb7e001}), kernel-verified in Lean~4.36.0.}
+\label{tab:ringel9}
+\smallskip
+\begin{tabular}{@{}cllcll@{}}
+\toprule
+State & \multicolumn{1}{c}{Unnormalized $|\tilde{v}_k\rangle\in\mathbb{Z}[i]^3$} & $\|\tilde{v}_k\|^2$ & State & \multicolumn{1}{c}{Unnormalized $|\tilde{v}_k\rangle\in\mathbb{Z}[i]^3$} & $\|\tilde{v}_k\|^2$ \\
+\midrule
+$v_0$ & $(1+i,\; 4,\; 0)$ & $18$ & $v_5$ & $(4i,\; 1,\; -1+i)$ & $19$ \\
+$v_1$ & $(-2-i,\; -2-2i,\; -1+i)$ & $15$ & $v_6$ & $(2+i,\; 2-i,\; -2-i)$ & $15$ \\
+$v_2$ & $(-1-3i,\; 1-i,\; -1+i)$ & $14$ & $v_7$ & $(-1-3i,\; -1-i,\; 1+2i)$ & $17$ \\
+$v_3$ & $(-2+i,\; 1+i,\; 2-2i)$ & $15$ & $v_8$ & $(4,\; 1,\; i)$ & $18$ \\
+$v_4$ & $(-1-3i,\; -1,\; 2)$ & $15$ & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Complete All-Dimension Hierarchies (\texorpdfstring{$d \to d+1$}{d to d+1})}
+\label{sec:hierarchy}
+
+Both the qualitative sign-only framework and the quantitative linear self-testing framework extend systematically to every Hilbert-space dimension $d\ge 2$.
+
+\subsection{Qualitative Sign-Only Hierarchy via Skew-Sign-Rank}
+For a skew-symmetric sign matrix $S\in\{0,\pm 1\}^{K\times K}$ ($S^\top=-S$), define its \emph{skew-sign-rank} $\srank_\wedge(S)$ as the minimum real rank $2m$ of a skew-symmetric matrix $B\in\mathbb{R}^{K\times K}$ with $\sgn(B_{jk})=S_{jk}$ whenever $S_{jk}\ne 0$. For zero-free off-diagonal sign matrices (tournaments), this is precisely the minimum skew-symmetric tournament representation rank introduced and studied by Rajkumar, Veerathu, and Mir~\cite{Rajkumar2022}. What is new in Theorem~\ref{thm:skew-sign-rank} and below is the exact bridge between tournament skew-sign-rank and sign-only third-order Bargmann quantum dimension witnesses (Theorem~\ref{thm:skew-sign-rank}(1)), the constructive Darboux lifting into pure quantum states, and the closed-form Gauss-sum $9$-ququart realization of the Paley$(8)$ pattern.
+
+\begin{theorem}[Bargmann--Skew-Sign-Rank Equivalence and Constructive All-$d$ Separation]
+\label{thm:skew-sign-rank}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Exact equivalence:} A skew-symmetric sign pattern $S\in\{0,\pm 1\}^{K\times K}$ arises as the sign matrix of $\mathrm{Im}\,\Tr(\rho_0\rho_j\rho_k)$ for $K+1$ pure states in $\mathbb{C}^d$ (or for a pure or depolarized-pure anchor $\rho_0$ and arbitrary mixed $\rho_1,\dots,\rho_K\in\mathcal{D}(\mathbb{C}^d)$) \emph{if and only if} $\srank_\wedge(S)\le 2(d-1)$. Arbitrary fully mixed ensembles in $\mathcal{D}(\mathbb{C}^d)$ obey $\srank_\wedge(S)\le d(d-1)$.
+  \item \textbf{Constructive Forster--Hadamard witnesses (all $d$):} For any $L\times L$ Hadamard matrix $H_L\in\{\pm 1\}^{L\times L}$ (necessarily $L\in\{1,2\}$ or $4\mid L$), the $2L\times 2L$ skew-symmetric sign matrix $S_{2L}=\left(\begin{smallmatrix}T_L & H_L\\ -H_L^\top & T'_L\end{smallmatrix}\right)$ (with arbitrary $\pm 1$ skew blocks $T_L,T'_L$) obeys $\srank_\wedge(S_{2L})\ge\sqrt{L}$ unconditionally by Forster's sign-rank theorem~\cite{Forster2002}. Choosing any valid Hadamard order $L>(2r)^2$—which always exists unconditionally via Sylvester powers of two $L=2^{\lfloor\log_2(4r^2)\rfloor+1}\le 8r^2$—yields an explicit, zero-search sign table on $N=2L+1$ states impossible for any dimension with rank bound $2r$; using Sylvester $H_8$ and Paley $H_{20}, H_{44}$ gives $N=17$ for $d=2$ ($L=8$), $N=41$ for pure $d=3$ ($L=20$), and $N=89$ for arbitrary mixed $d=3$ ($L=44$).
+  \item \textbf{Exact step-by-1 pure separation ($d\to d+1$):} For every $d\ge 2$, the minimal $K_{\min}(d)$ admitting a zero-free skew sign matrix $S$ with $\srank_\wedge(S)>2(d-1)$ satisfies $\srank_\wedge(S)=2d$ exactly, yielding a sign-only witness on $N_{\mathrm{crit}}(d)=K_{\min}(d)+1$ states realized by pure states in $\mathbb{C}^{d+1}$ and impossible in $\mathbb{C}^d$. Warren's zero-set bound~\cite{Warren1968} yields $N_{\mathrm{crit}}(d)\le 30,58,87,115$ for $d=2,3,4,5$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} Forward direction is Theorem~\ref{thm:adjoint-rank}. For the converse (Darboux realization), decompose any rank-$2m$ real skew-symmetric $B=\sum_{a=1}^m (u_a v_a^\top - v_a u_a^\top)$, define $|\tilde{\phi}_k\rangle\in\mathbb{C}^m$ with components $(\tilde{\phi}_k)_a=u_{a,k}+i v_{a,k}$ so $\mathrm{Im}\langle\tilde{\phi}_j|\tilde{\phi}_k\rangle=B_{jk}$, and set $|\psi_0\rangle=|0\rangle$, $|\psi_k\rangle=(|0\rangle+\epsilon|\tilde{\phi}_k\rangle)/\sqrt{1+\epsilon^2\|\tilde{\phi}_k\|^2}\in\mathbb{C}^{m+1}$ ($\epsilon>0$). Then $\mathrm{Im}\,\Delta_{0jk}=\epsilon^2 B_{jk}/[(1+\epsilon^2\|\tilde{\phi}_j\|^2)(1+\epsilon^2\|\tilde{\phi}_k\|^2)]$, matching every sign of $B$ in $\mathbb{C}^{m+1}$.
+\emph{(2)} Any skew realization $B$ of $S_{2L}$ contains an upper-right $L\times L$ submatrix realizing $H_L$; Forster's theorem gives $\rank_{\mathbb{R}}(B)\ge\rank_{\mathbb{R}}(B_{12})\ge L/\|H_L\|_{\mathrm{op}}=\sqrt{L}$.
+\emph{(3)} Deleting row and column $K_{\min}$ of $S$ leaves a matrix realized by a skew matrix $B'$ of rank $\le 2(d-1)$; restoring the last row/column via $w e_K^\top - e_K w^\top$ adds at most rank $2$, forcing $\srank_\wedge(S)=2d$, which realizes in $\mathbb{C}^{d+1}$ by~(1).
+\end{proof}
+
+\paragraph{Explicit Closed-Form Gauss-Sum $9$-Ququart Realization of Paley$(8)$ (Conjectural $d=3$ vs.\ $d=4$ Witness).}
+Far below the explicit Forster--Hadamard bound $N=41$, let $S_8$ be the $8\times 8$ Paley$(8)$ skew-conference matrix ($S_{0j}=+1$ for $j\ge 1$, $S_{ab}=\bigl(\frac{b-a}{7}\bigr)$ on $\mathbb{F}_7$, $S_8^2=-7I_8$)---i.e., the coned $7$-vertex doubly regular tournament, which Rajkumar, Veerathu, and Mir~\cite{Rajkumar2022} explicitly conjectured to be a rank-$4$ obstruction ($\srank_\wedge(S_8)>4$). By the quadratic Gauss sum $\sum_{c=1}^6\bigl(\frac{c}{7}\bigr)\zeta_7^c=i\sqrt{7}$, the explicit unit vector $u_{\mathrm{G}}=\frac{1}{\sqrt{7}}(0,\zeta_7^0,\zeta_7^{-1},\dots,\zeta_7^{-6})^\top$ lies in the $+\sqrt{7}$ eigenspace $E_+$ of $i S_8$ with $|(u_{\mathrm{G}})_0|=0$ and $|(u_{\mathrm{G}})_k|^2=\frac{1}{7}$ ($k\ge 1$). Subtracting $u_{\mathrm{G}}u_{\mathrm{G}}^\dagger$ from the rank-$4$ projector $P_+=\frac{1}{2}(I_8+\frac{i}{\sqrt{7}}S_8)$ leaves an \emph{exact rank-$3$} Gram matrix $G_3=P_+-u_{\mathrm{G}}u_{\mathrm{G}}^\dagger$ whose every off-diagonal imaginary part satisfies
+\[
+  (S_8)_{jk}\,\mathrm{Im}(G_3)_{jk} \;\ge\; \frac{1}{2\sqrt{7}} - \frac{1}{7} \;>\; 0 \qquad \forall\, 0\le j<k\le 7,
+\]
+producing $9$ explicit pure ququarts in $\mathbb{C}^4$ matching all $28$ signs of $S_8$ with $\min_{28}|\mathrm{Im}\,\Delta|=0.034795$ (zero numerical search!). Consistent with the rank-$4$ obstruction conjecture of Rajkumar, Veerathu, and Mir~\cite{Rajkumar2022}, $400/400$ independent multi-start rank-$\le 4$ BFGS optimizations (pure qutrits or pure-anchor mixed qutrits) failed to find a positive margin ($\max\le -2.76\times 10^{-11}$). In this paper, we prove only the explicit pure-ququart realization of $S_8$; we keep $N=41$ via Paley $H_{20}$ as our unconditionally proved Forster separation for pure-anchor $d=3$ vs.\ $d=4$, while leaving the exclusion of pure-anchor qutrits on $S_8$ (Rajkumar--Veerathu--Mir's conjecture $\srank_\wedge(S_8)=6$) conjectural here.
+
+\subsection{Quantitative All-\texorpdfstring{$d$}{d} Self-Testing Hierarchy via Isotropic Tight Frames}
+To defeat arbitrary $3$-copy-correlated shared randomness and simultaneously self-test higher-dimensional state ensembles for \emph{every} $d\ge 3$, we generalize Theorem~\ref{thm:s4} via isotropic tight frames.
+
+\begin{theorem}[Universal Isotropic-Frame Self-Testing Bargmann Witnesses]
+\label{thm:isotropic}
+Fix $m=d-1\ge 2$ and let $U\in\mathbb{C}^{n\times m}$ ($n\ge m^2$) be an \emph{informationally complete isotropic tight frame}:
+\begin{equation}
+  U^\dagger U = I_m, \quad U^\top U = 0, \quad \|u_k\|^2 = \frac{m}{n}\;\;(\forall k), \quad \mathrm{span}_{\mathbb{R}}\bigl\{|u_k\rangle\langle u_k|\bigr\}_{k=1}^n = \Herm(\mathbb{C}^m),
+\end{equation}
+where $u_k^\top$ is the $k$th row of $U$. Define the real skew-symmetric weight matrix $S:=-2\,\mathrm{Im}(U U^\dagger)=i(U U^\dagger - \bar{U} U^\top)$ and the linear witness $W_S(\rho_0,\dots,\rho_n):=\sum_{1\le j<k\le n} S_{jk}\,\mathrm{Im}\,\Tr(\rho_0\rho_j\rho_k)$. Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Universal Tsirelson ceiling:} Across all pure or mixed states in \emph{any} Hilbert space $\mathcal{H}$ ($d\le\infty$), $W_S\le \frac{n}{8}$.
+  \item \textbf{Exact attainment and unitary self-testing at $d=m+1$:} Equality $W_S=\frac{n}{8}$ is attained in $\mathbb{C}^{m+1}$ by $|\psi_0\rangle=e_0$, $|\psi_k\rangle=\frac{1}{\sqrt{2}}\bigl(e_0+\sqrt{\frac{n}{m}}\,u_k\bigr)$, and uniquely self-tests $\{|\psi_0\rangle,\dots,|\psi_n\rangle\}$ up to global isometry (no complex-conjugation ambiguity).
+  \item \textbf{Strict separation from all lower dimensions + correlated shared randomness:} Every pure or mixed ensemble in dimension $\le m$—and every correlated $3$-copy classical mixture thereof—obeys the strict inequality $W_S^{(\le m,\,\mathrm{SR})} < \frac{n}{8} = W_S^{(m+1)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $P_+:=U U^\dagger$. Because $U^\dagger U=I_m$ and $U^\top U=0$, $P_+$ and $P_+^*=\bar{U}U^\top$ are mutually orthogonal rank-$m$ projectors ($P_+ P_+^*=0$), so $i S = P_+^* - P_+$ has exact spectrum $\{-1\text{ (mult }m),\,0\text{ (mult }n-2m),\,+1\text{ (mult }m)\}$. Thus $I_n + i S\succeq 0$ (or $I_n - i S\succeq 0$ after sign convention), and pairing against $G_w\succeq 0$ ($\Tr G_w\le n/4$) gives $2 W_S\le \Tr(G_w)\le n/4$, i.e.\ $W_S\le n/8$. Equality forces every pure component in any convex expansion to satisfy $\|w_k\|^2=1/4$ and $G_w=U X U^\dagger$ for some $m\times m$ positive Hermitian $X$ obeying $\langle u_k|X|u_k\rangle=\frac{1}{4}$ for all $k=1,\dots,n$. Since $\{|u_k\rangle\langle u_k|\}$ spans $\Herm(\mathbb{C}^m)$ and $\sum_k |u_k\rangle\langle u_k|=I_m$, the unique solution is $X=\frac{n}{4m}I_m$, which has exact rank $m$—impossible in any dimension $\le m$ (where $\rank(G_w)\le m-1$). Compactness of $(\mathbb{CP}^{m-1})^{n+1}$ yields a strict gap $W_S^{(\le m)}<\frac{n}{8}$, preserved under convex mixtures by multilinearity.
+\end{proof}
+
+\paragraph{Explicit Prime-Power Construction via Phased MUBs ($d=3\to 4$ and $d=4\to 5$).}
+Multiplying any complex projective $2$-design $\Phi\in\mathbb{C}^{n\times m}$ by per-vector phases $u_k=e^{i\theta_k}\phi_k$ preserves both tightness ($\Phi^\dagger\Phi=I_m$) and informational completeness ($|u_k\rangle\langle u_k|=|\phi_k\rangle\langle\phi_k|$), leaving $n$ phase degrees of freedom to enforce $U^\top U=0$. For $m=2$ ($n=4$ qubit SIC-POVM), this recovers Theorem~\ref{thm:s4} ($+15.47\%$ gap). For \textbf{$m=3$ ($d=3\to 4$, $13$ states)}, the $4$ mutually unbiased bases of $\mathbb{C}^3$ ($n=12$) become \emph{analytically} isotropic ($\|U^\top U\|=0$ identically!) under exact $12$th-root-of-unity phases $e^{i\pi k/6}$ with exponent tuple $(0,0,2,\;4,4,0,\;3,5,5,\;2,4,0)$: every entry of $S_{12}$ lies in $\{0,\pm\frac{\sqrt{3}}{12},\pm\frac{1}{4},\pm\frac{\sqrt{3}}{6}\}$, the $9$-dimensional rigidity matrix has uniform minimal singular value $\frac{1}{4\sqrt{2}}$, and the Tsirelson ceiling $W_{\mathrm{MUB}_3}^{(4)}=\frac{3}{2}=1.5000$ strictly beats all pure/mixed qutrits + correlated shared randomness by Theorem~\ref{thm:isotropic}(3) (multi-start numerical optimum $W_{\mathrm{MUB}_3}^{(3,\mathrm{num})}\approx 1.4493$, \textbf{$+3.50\%$ gap}; qubits $\approx 1.2936$, $+15.95\%$). For \textbf{$m=4$ ($d=4\to 5$, $21$ states)}, applying exact $\{1,i\}$ phases (squared phases $z_0=(-1,-1,-1,1)$, $z_1=(1,-1,1,1)$, $z_2=(-1,-1,-1,1)$, $z_3=(1,1,1,-1)$, $z_4=(1,1,-1,1)$) to the $5$ Pauli MUBs of $\mathbb{C}^4$ ($n=20$) yields an \emph{exact} Gaussian-integer isotropic tight frame $\sqrt{20}\,U\in\{0,\pm 1,\pm i,\pm 2,\pm 2i\}^{20\times 4}$ satisfying $U^\dagger U=I_4$ and $U^\top U=0$ identically (machine-checked in Lean~4.36.0 in \texttt{BargmannExactMUB4AndHadamard1693.lean}, together with exact rank-$16$ informational completeness and the exact ternary skew matrix $5S\in\{-1,0,+1\}^{20\times 20}$ supported on only $100$ nonzero triples). By Theorem~\ref{thm:isotropic}(3), this proves unconditionally that ququints ($W_{\mathrm{MUB}_4}^{(5)}=2.5000$) strictly beat every ququart ensemble and correlated shared-randomness mixture ($W_{\mathrm{MUB}_4}^{(4,\mathrm{SR})}<2.5000$; multi-start numerical optimum $W_{\mathrm{MUB}_4}^{(4,\mathrm{num})}\approx 2.4543$, $+1.86\%$ gap—note that while both the $m=3,4$ isotropic frames and strict gaps $<1.5, <2.5$ are exact analytic certificates, the numerical lower-dimension optima $1.4493$ and $2.4543$ remain multi-start numerical estimates rather than dual-SDP ceilings). Table~\ref{tab:ladder} summarizes our full hierarchy.
+
+\begin{table}[t]
+\centering
+\caption{Summary of our  Bargmann dimension-witness hierarchy across Hilbert dimensions $d=2\to 5$. All linear witnesses defeat shared randomness under the common-table assumption. ($^\dagger$Multi-start numerical optima; strict inequalities $<1.5$ and $<2.5$ are proved analytically by Theorem~\ref{thm:isotropic}(3), whereas $W_{\mathrm{GP}}\le 3/4$ is exact with integer identities certified in Lean.)}
+\label{tab:ladder}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Witness & States ($N$) & Lower-Dim Ceiling & Higher-Dim Value & Immunity / Gap \\
+\midrule
+$S_4$ Sign-Only (GP/Pfaffian) & $5$ ($6$ tr.) & $\le 0$ ($d=2$, mixed) & $\frac{1}{4\sqrt{3}}=0.1443$ ($d=3$) & Sign-only; any $p_i$ \\
+$W_{\mathrm{GP}}$ Linear (Qubit SIC) & $5$ ($6$ tr.) & $\le \frac{3}{4}=0.7500$ ($d=2$+SR) & $\frac{\sqrt{3}}{2}=0.8660$ ($d=3$) & $+15.47\%$; self-test \\
+Ringel$(9)$ Non-Pappus & $9$ ($28$/$84$) & $\le 0$ ($d=2$; $9/9$ dels $\checkmark$) & $0.0412$ ($d=3$) & $9$-body contextual \\
+Paley$(8)$ Gauss-Sum Sign & $9$ ($28$ tr.) & $0/400$ rk-$4$ ($d=3$ pure) & $0.0348$ ($d=4$) & Sign-only; any $p_i$ \\
+$W_{\mathrm{MUB}_3}$ ($12$th-root $4$-MUB) & $13$ ($66$ tr.) & $<1.5$ ($1.4493^\dagger$, $d=3$+SR) & $\frac{3}{2}=1.5000$ ($d=4$) & $+3.50\%$; self-test \\
+$W_{\mathrm{MUB}_4}$ (Exact $5$-MUB) & $21$ ($100$ tr.) & $<2.5$ ($2.4543^\dagger$, $d=4$+SR) & $\frac{5}{2}=2.5000$ ($d=5$) & $+1.86\%^\dagger$; self-test \\
+Forster--Had.\ $S_{2L}$ & $2L{+}1$ ($L{>}4r^2$) & $\le 0$ (all $d$) & $>0$ (Darboux) & $17,41,89$ ($H_{8,20,44}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experimental Realization, Adversarial Robustness, and Lean 4.36.0 Verification}
+\label{sec:exp}
+The sign test assumes a trusted cyclic permutation, fixed Fourier orientation and a detector whose signed expectation has positive gain and no additive bias. Unknown outcome asymmetry requires separate controls. Quantitative witnesses require calibrated magnitudes.
+\paragraph{Cyclic-Shift SWAP-Test Circuits and Shot Complexity.}
+Third-order Bargmann imaginary parts are directly measurable without state tomography or shared reference frames via two standard interferometric circuits (both verified on exact $54$- and $81$-dimensional density-matrix simulations in \texttt{analysis/1687\_...py}):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Fourier-qutrit ancilla ($C_3$-controlled shift):} Preparing a $3$-level ancilla in $|+\rangle_3$, applying $\sum_{a=0}^2 |a\rangle\langle a|\otimes C_3^{-a}$ to $\rho_i\otimes\rho_j\otimes\rho_k$, and measuring in the Fourier basis yields exact outcome probabilities $q_m=\frac{1}{3}+\frac{2}{3}\mathrm{Re}(\omega^{-m}\Delta_{ijk})$ ($m\in\{0,1,2\}$, $\omega=e^{2\pi i/3}$). The single-shot estimator $X\in\{0,+\frac{\sqrt{3}}{2},-\frac{\sqrt{3}}{2}\}$ is unbiased ($\mathbb{E}[X]=\mathrm{Im}\,\Delta_{ijk}$). On our $5$-qutrit SIC witness ($\Delta=\frac{1}{4}+\frac{i}{4\sqrt{3}}$), the exact click probabilities are $q=(\frac{1}{2},\frac{1}{3},\frac{1}{6})$—so half the shots are informative ($m\in\{1,2\}$) with a $2:1$ conditional click bias! Evaluating exact binomial tails with random tie breaking and multiplying success probabilities over all $K=6$ independent settings (sharpened in \texttt{witness\_audit.md}): $223$ raw shots per setting ($1{,}338$ total) is the exact minimum equal budget achieving $99.9\%$ simultaneous six-sign accuracy (while $55$/setting $=330$ total gives $79.57\%$); the Hoeffding union bound $\lceil\frac{3}{2\gamma_0^2(1-p_{\max})^6}\ln(K/\delta)\rceil$ is $627$ shots \emph{per setting} ($3{,}762$ total at $p_{\max}=0$); and strict one-sided hypothesis-test certification against any null setting with $\mathrm{Im}\,\Delta_{0jk}\le 0$ requires $386$ informative clicks per setting (threshold $\ge 224$), bounding false certification by $0.000934$ with $0.99901$ ideal power in $4{,}632$ expected raw shots.
+  \item \emph{Qubit ancilla (two Fredkin gates):} Applying controlled-$C_3$ from a $|+\rangle$ qubit ancilla and measuring $\sigma_Y$ yields $\langle\sigma_Y\rangle=-\mathrm{Im}\,\Delta_{ijk}$ identically, certifying all $6$ signs at $5\sigma$ per triple in $7{,}050$ total shots and violating the correlated-qubit linear bound $W_{\mathrm{GP}}\le 3/4$ at $5\sigma$ in $65{,}466$ total shots.
+\end{itemize}
+
+\paragraph{Sharp Adversarial Trace-Distance Robustness.}
+Beyond depolarizing noise, arbitrary coherent or non-unital state-preparation errors $\tilde{\rho}_a$ are controlled by the sharp trace-distance Lipschitz bound: since $\|-i[A,B]\|_{\mathrm{op}}\le\frac{1}{2}$ for all $A,B\in\mathcal{D}(\mathbb{C}^d)$, telescoping $\tilde{\rho}_i\tilde{\rho}_j\tilde{\rho}_k-\rho_i\rho_j\rho_k$ gives
+\begin{equation}
+  \bigl|\mathrm{Im}\,\Tr(\tilde{\rho}_i\tilde{\rho}_j\tilde{\rho}_k)-\mathrm{Im}\,\Tr(\rho_i\rho_j\rho_k)\bigr|
+  \;\le\; \frac{1}{2}\Bigl(D_{\mathrm{tr}}(\tilde{\rho}_i,\rho_i)+D_{\mathrm{tr}}(\tilde{\rho}_j,\rho_j)+D_{\mathrm{tr}}(\tilde{\rho}_k,\rho_k)\Bigr).
+  \label{eq:lipschitz}
+\end{equation}
+Thus no adversarial state-preparation perturbation below $D_{\mathrm{tr}}(\tilde{\rho}_a,\rho_a)<\frac{1}{6\sqrt{3}}\approx 9.62\%$ per state can flip a single sign of our $5$-qutrit SIC witness, and Ringel$(9)$ ($\gamma_0=0.0412$) tolerates $2.74\%$ adversarial trace-distance error per state.
+
+\paragraph{Machine-Checked Zero-Mathlib Lean 4.36.0 Verification.}
+Selected integer certificates and finite examples use standalone Lean~4.36.0. The real-variable reductions and operational interpretation require the arguments above. Pinned sources include the \href{https://github.com/jounih/ramanujan-mining/blob/d2eea0e8b90318085b345c74bb308c5689ec04eb/analysis/1687_bargmann_chirotope_dimension_witnesses_and_2i_icosians.py}{numerical probe} and the two linked modules below.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \href{https://github.com/jounih/ramanujan-mining/blob/d2eea0e8b90318085b345c74bb308c5689ec04eb/lean/BargmannDimensionWitness1687.lean}{BargmannDimensionWitness1687} ($26$ theorems): exact $2\times 2$ Bloch--Bargmann and heterogeneous depolarizing identity (\texttt{qubit\_bargmann\_}\allowbreak\texttt{im\_eq\_det3}), universal $4\times 4$ qubit Pfaffian vanishing and $S_4$ impossibility (\texttt{qubit\_gp\_}\allowbreak\texttt{pfaffian\_vanishes}, \texttt{qubit\_cannot\_}\allowbreak\texttt{realize\_S4}), explicit $\mathbb{Z}[i]^3$ $5$-qutrit $S_4$ witness and Pythagorean witness beating $1/8$ on all $6$ triples (\texttt{qutrit\_realizes\_}\allowbreak\texttt{S4\_exact}, \texttt{qutrit\_pythagorean\_}\allowbreak\texttt{beats\_shared\_}\allowbreak\texttt{randomness}), all four Book-proof identities and the master qubit+SR ceiling $W_{\mathrm{GP}}\le 3/4$ (\texttt{wgp\_qubit\_}\allowbreak\texttt{ceiling\_exact}), the all-dimension integer Cauchy--Schwarz Tsirelson bound $W_{\mathrm{GP}}\le\sqrt{3}/2$ (\texttt{tsirelson\_S4\_}\allowbreak\texttt{universal\_}\allowbreak\texttt{all\_dim}), and both halves of Ringel$(9)$ contextuality (\texttt{qutrit\_realizes\_}\allowbreak\texttt{ringel9\_}\allowbreak\texttt{all84} on all $84/84$ triples + \texttt{ringel9\_all\_9\_}\allowbreak\texttt{deletions\_}\allowbreak\texttt{realized\_in\_Z3} on all $9\times 56=504$ triples).
+  \item \href{https://github.com/jounih/ramanujan-mining/blob/d2eea0e8b90318085b345c74bb308c5689ec04eb/lean/RingelPappusAndCocycle1685.lean}{RingelPappusAndCocycle1685} ($35$ theorems): universal $9$-monomial integer Pappus syzygy and integer impossibility (strict signs extend this to $\mathbb{R}^3$ by rational approximation and denominator clearing) of \texttt{ringel9Mask} (\texttt{ringel9\_not\_realizable}).
+  \item \texttt{lean/BargmannExactMUB4AndHadamard1693.lean} ($9$ theorems): exact Gaussian-integer verification of the $21$-state $\{1,i\}$-phased $5$-MUB isotropic tight frame in $\mathbb{C}^4$ ($U^\dagger U=I_4$, $U^\top U=0$, ternary $5S\in\{-1,0,+1\}^{20\times 20}$ on $100$ triples, exact rank-$16$ $2$-design Gram spectrum), plus exact Hadamard orthogonality $H_L H_L^\top=L I_L$ for Sylvester $H_8$ and Paley $H_{20}, H_{44}$ ($N=17,41,89$).
+\end{enumerate}
+
+\section{Conclusion}
+We have shown that the algebraic signs of third-order Bargmann invariants define a geometry invariant under independent depolarization below full mixing of quantum dimension. Just $5$ states ($6$ triples) separate all qubits from qutrits qualitatively via a $4\times 4$ Pfaffian obstruction and quantitatively via an exact $3/4$ vs.\ $\sqrt{3}/2$ SIC-POVM Tsirelson gap; $9$ states realize genuine non-Pappus $9$-body dimensional contextuality via Ringel$(9)$; and both skew-sign-rank and phased complex projective $2$-designs lift the construction cleanly across all Hilbert-space dimensions $d\ge 3$. Key open questions include proving the Rajkumar--Veerathu--Mir rank-$4$ obstruction conjecture $\srank_\wedge(S_8)=6$~\cite{Rajkumar2022} analytically for the $9$-state Paley$(8)$ pattern, determining exact minimal state counts $N_{\mathrm{crit}}(d)$ for $d\ge 3$, and testing the $1{,}338$-shot ($4{,}632$-shot certified) $5$-qutrit SIC witness on integrated photonic chips.
+
+\begin{thebibliography}{99}
+\bibitem{Siddiqui2026} M.~A. Siddiqui, \emph{Exact Quantum Maxima of the $n$-Cycle Overlap Inequalities}, \href{https://arxiv.org/abs/2605.14395}{arXiv:2605.14395} (2026).
+\bibitem{Brunner2008} N.~Brunner, S.~Pironio, A.~Ac\'in, N.~Gisin, A.~A.~M\'ethot, and V.~Scarani, \emph{Testing the dimension of Hilbert spaces}, Phys.\ Rev.\ Lett.\ \textbf{100}, 210503 (2008).
+\bibitem{Gallego2010} R.~Gallego, N.~Brunner, C.~Hadley, and A.~Ac\'in, \emph{Device-independent tests of classical and quantum dimensions}, Phys.\ Rev.\ Lett.\ \textbf{105}, 230501 (2010).
+\bibitem{Brod2021} D.~J.~Brod, E.~F.~Galv\~ao, N.~Viggianiello, F.~Flamini, N.~Spagnolo, and F.~Sciarrino, \emph{Witnessing genuine multiphoton indistinguishability}, Phys.\ Rev.\ Lett.\ \textbf{122}, 063602 (2019); T.~Giordani \emph{et al.}, Phys.\ Rev.\ Research \textbf{3}, 023031 (2021).
+\bibitem{Giordani2023} T.~Giordani, R.~Wagner, C.~Esposito, A.~Camillini, F.~Hoch, G.~Carvacho, C.~Pentangelo, F.~Ceccarelli, S.~Piacentini, A.~Crespi, N.~Spagnolo, R.~Osellame, E.~F.~Galv\~ao, and F.~Sciarrino, \emph{Experimental certification of contextuality, coherence, and dimension in a programmable universal photonic processor}, Sci.\ Adv.\ \textbf{9}, eadj4249 (2023).
+\bibitem{Oszmaniec2024} M.~Oszmaniec, D.~J.~Brod, and E.~F.~Galv\~ao, \emph{Measuring relational information between quantum states, and applications}, New J.\ Phys.\ \textbf{26}, 013053 (2024).
+\bibitem{Fernandes2024} C.~Fernandes, R.~Wagner, L.~Novo, and E.~F.~Galv\~ao, \emph{Unitary-invariant witnesses of quantum imaginarity}, Phys.\ Rev.\ Lett.\ \textbf{133}, 190201 (2024).
+\bibitem{Wagner2024} R.~Wagner, Z.~Schwartzman-Nowik, I.~L.~Paiva, A.~Te'eni, A.~Ruiz-Molero, R.~S.~Barbosa, E.~Cohen, and E.~F.~Galv\~ao, \emph{Quantum circuits for measuring weak values, Kirkwood--Dirac quasiprobability distributions, and state spectra}, Quantum Sci.\ Technol.\ \textbf{9}, 015030 (2024).
+\bibitem{Zhang2025} L.~Zhang, B.~Xie, and B.~Li, \emph{Boundary of sets of Bargmann invariants}, Phys.\ Rev.\ A \textbf{111}, 042417 (2025).
+\bibitem{Ringel1956} G.~Ringel, \emph{Teilungen der Ebene durch Geraden oder topologische Geraden}, Math.\ Z.\ \textbf{64}, 79--102 (1956).
+\bibitem{Bjorner1999} A.~Bj\"orner, M.~Las Vergnas, B.~Sturmfels, N.~White, and G.~M.~Ziegler, \emph{Oriented Matroids}, 2nd ed., Cambridge University Press (1999).
+\bibitem{Forster2002} J.~Forster, \emph{A linear lower bound on the unbounded error probabilistic communication complexity}, J.\ Comput.\ Syst.\ Sci.\ \textbf{65}, 612--625 (2002).
+\bibitem{Rajkumar2022} A.~Rajkumar, V.~Veerathu, and A.~B.~Mir, \emph{A theory of tournament representations}, in \emph{Proceedings of the Tenth International Conference on Learning Representations (ICLR 2022)} (2022).
+\bibitem{Renes2004} J.~M.~Renes, R.~Blume-Kohout, A.~J.~Scott, and C.~M.~Caves, \emph{Symmetric informationally complete quantum measurements}, J.\ Math.\ Phys.\ \textbf{45}, 2171--2180 (2004).
+\bibitem{Warren1968} H.~E.~Warren, \emph{Lower bounds for approximation by nonlinear manifolds}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{133}, 167--178 (1968).
+\end{thebibliography}
+
+\end{document}
