@@ -12,6 +12,8 @@
 \usepackage{enumitem}
 \usepackage[dvipsnames]{xcolor}
 \usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\urlstyle{tt}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\/\do\.\do\-}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
@@ -29,19 +31,20 @@
 \DeclareMathOperator{\sgn}{sgn}
 \DeclareMathOperator{\diag}{diag}
 \DeclareMathOperator{\srank}{srank}
+\DeclareMathOperator{\mc}{mc}
 \DeclareMathOperator{\Herm}{Herm}
 
 \title{\bfseries Sign-Only Quantum Dimension Witnesses\\
 from Oriented Matroids, Skew-Sign-Rank, and Isotropic Tight Frames}
 
 \author{Jouni Helminen\thanks{Independent researcher. Selected integer identities and finite witnesses are formalized in Lean~4.36.0. See the verification section for source links and scope.}}
-\date{December 19, 2026}
+\date{December 25, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We study dimension witnesses requiring a trusted sign convention and no magnitude calibration. For independent copies, heterogeneous depolarization preserves the signs of third-order Bargmann invariants $\mathrm{Im}\,\Tr(\rho_i\rho_j\rho_k)$. First, we prove the \emph{Bargmann--Adjoint Rank Theorem}: for any anchor $\rho_0\in\mathcal{D}(\mathbb{C}^d)$ with eigenspace multiplicities $(m_1,\dots,m_s)$ and arbitrary mixed states $\rho_1,\dots,\rho_K$, the observable skew matrix $M_{jk}=\mathrm{Im}\,\Tr(\rho_0\rho_j\rho_k)$ obeys $\rank_{\mathbb{R}}(M)\le d^2-\sum_a m_a^2\le d(d-1)$, tightening to $2(d-1)$ for pure or arbitrarily depolarized pure anchors, while third-order Bargmann signs are invariant under unknown state-dependent depolarizing channels ($m=4$ flips sign). Second, on $5$ states and $6$ triples, no pure or mixed qubits can realize the $4\times 4$ skew-conference sign pattern $S_4$ (the target sign pattern forces a nonzero $4\times 4$ Pfaffian, whereas every qubit ensemble has vanishing $4\times 4$ Pfaffian), whereas pure qutrits realize all $1{,}024/1{,}024$ five-state sign tables and saturate the universal infinite-dimensional minimax bound $1/(4\sqrt{3})$ via the qubit SIC-POVM. To clarify the two operational noise regimes, we separate uncorrelated copies from adversarial copy-correlated drift: under independent copies, our pure-sign witnesses ($S_4$, Ringel$(9)$, Paley$(8)$) survive \emph{arbitrary} heterogeneous depolarizing rates $p_i\in[0,1)$ (paying only a $\prod(1-p_a)^{-2}$ shot-count factor); against setting-independent mixtures of common preparation tables, we give an elementary four-identity algebraic proof (machine-checked in Lean~4.36.0) of the exact qubit+shared-randomness linear ceiling $W_{\mathrm{GP}}\le 3/4$ versus the all-dimension Tsirelson bound $\sqrt{3}/2$ ($+15.47\%$, tolerating isotropic depolarization up to $p<1-(\sqrt{3}/2)^{1/3}\approx 4.68\%$ per copy), which uniquely self-tests the five-state qutrit preparation ensemble built from a four-element qubit SIC-POVM up to unitary isometry with no complex-conjugation ambiguity. Third, using Ringel's non-Pappus oriented matroid on $9$ elements, we exhibit genuine $9$-body dimensional contextuality: all $9/9$ eight-state subsets are realized by $8$ pure qubits, no $9$ pure or mixed qubits realize all $84$ signs, yet $9$ pure qutrits in $\mathbb{Z}[i]^3$ realize all $84/84$ signs. Fourth, we establish complete all-$d$ hierarchies: an exact sign-only equivalence with the skew-sign-rank of tournaments (connecting Bargmann invariants to the tournament representation framework of Rajkumar, Veerathu, and Mir, with constructive Forster--Hadamard bounds and an explicit closed-form Gauss-sum $9$-ququart realization of the coned $7$-vertex doubly regular tournament Paley$(8)$, whose rank-$4$ obstruction was conjectured by Rajkumar--Veerathu--Mir and remains conjectural here) and an infinite linear self-testing hierarchy from informationally complete isotropic tight frames with rigorously proved strict lower-dimension gaps, illustrated explicitly for $d=3\to 4$ by the analytically isotropic $12$th-root-phased $4$-MUB of $\mathbb{C}^3$ ($13$ states, $1.5000$ vs.\ multi-start numerical optimum $\approx 1.4493$, $+3.50\%$) and for $d=4\to 5$ by an exact $\{1,i\}$-phased Gaussian-integer $5$-MUB of $\mathbb{C}^4$ ($21$ states, $100$ ternary $\pm\frac{1}{5}$ triples, Lean-certified $U^\top U=0$, $2.5000$ vs.\ multi-start numerical optimum $\approx 2.4543$, $+1.86\%$). Using a Fourier-qutrit cyclic-shift SWAP test, the $5$-qutrit witness achieves $99.9\%$ simultaneous six-sign accuracy in $1{,}338$ total raw shots ($223$ per setting; $4{,}632$ expected raw shots for strict one-sided null certification at $\alpha<0.001$ and $99.9\%$ ideal power) and tolerates adversarial trace-distance errors up to $9.62\%$ per state. Selected finite and integer algebraic identities, explicit witnesses, and combinatorial certificates are machine-checked in zero-Mathlib Lean~4.36.0 ($70$ theorems across three modules), while the real-variable and operational arguments are proved analytically in the text.
+We study dimension witnesses requiring a trusted sign convention and no magnitude calibration. For independent copies, heterogeneous depolarization preserves the signs of third-order Bargmann invariants $\mathrm{Im}\,\Tr(\rho_i\rho_j\rho_k)$. First, we prove the \emph{Bargmann--Adjoint Rank Theorem}: for any anchor $\rho_0\in\mathcal{D}(\mathbb{C}^d)$ with eigenspace multiplicities $(m_1,\dots,m_s)$ and arbitrary mixed states $\rho_1,\dots,\rho_K$, the observable skew matrix $M_{jk}=\mathrm{Im}\,\Tr(\rho_0\rho_j\rho_k)$ obeys $\rank_{\mathbb{R}}(M)\le d^2-\sum_a m_a^2\le d(d-1)$, tightening to $2(d-1)$ for pure or arbitrarily depolarized pure anchors, while third-order Bargmann signs are invariant under unknown state-dependent depolarizing channels ($m=4$ flips sign). Second, on $5$ states and $6$ triples, no pure or mixed qubits can realize the $4\times 4$ skew-conference sign pattern $S_4$ (the target sign pattern forces a nonzero $4\times 4$ Pfaffian, whereas every qubit ensemble has vanishing $4\times 4$ Pfaffian), whereas pure qutrits realize all $1{,}024/1{,}024$ five-state sign tables and saturate the universal infinite-dimensional minimax bound $1/(4\sqrt{3})$ via the qubit SIC-POVM. To clarify the two operational noise regimes, we separate uncorrelated copies from adversarial copy-correlated drift: under independent copies, our pure-sign witnesses ($S_4$, Ringel$(9)$, Paley$(8)$) survive \emph{arbitrary} heterogeneous depolarizing rates $p_i\in[0,1)$ (paying only a $\prod(1-p_a)^{-2}$ shot-count factor); against setting-independent mixtures of common preparation tables, we give an elementary four-identity algebraic proof (machine-checked in Lean~4.36.0) of the exact qubit+shared-randomness linear ceiling $W_{\mathrm{GP}}\le 3/4$ versus the all-dimension Tsirelson bound $\sqrt{3}/2$ ($+15.47\%$, tolerating isotropic depolarization up to $p<1-(\sqrt{3}/2)^{1/3}\approx 4.68\%$ per copy), which uniquely self-tests the five-state qutrit preparation ensemble built from a four-element qubit SIC-POVM up to unitary isometry with no complex-conjugation ambiguity. Third, using Ringel's non-Pappus oriented matroid on $9$ elements, we exhibit genuine $9$-body dimensional contextuality: all $9/9$ eight-state subsets are realized by $8$ pure qubits, no $9$ pure or mixed qubits realize all $84$ signs, yet $9$ pure qutrits in $\mathbb{Z}[i]^3$ realize all $84/84$ signs. Fourth, we establish complete all-$d$ hierarchies: an exact sign-only equivalence with the skew-sign-rank of tournaments (connecting Bargmann invariants to the tournament representation framework of Rajkumar, Veerathu, and Mir, with a \emph{Skew-Sign-Rank Quantum Dimension Multiplication} theorem that replaces doubled Forster--Hadamard blocks $S_{2L}$ directly by Paley skew-conference matrices $S_{p+1}$ and the unconditional Discrete Forster bound $F(K/(2(d-1)))>\sqrt{K-1}$, slashing required quantum states by $1.95\times\text{--}3.40\times$ unconditionally across every finite $d$---e.g.\ $17\to 5$, $41\to 17/21$, $81\to 33$, $137\to 61$, $209\to 105$, $297\to 141$---and by $11.52\times$ asymptotically under Cochrane's rectangle bound, complemented by a \emph{Bipartite Bargmann Signal--Dimension Duality} showing that every zero-free sign matrix $A\in\{\pm 1\}^{M\times N}$ has exact pure-anchor threshold $\srank(A)\le 2(d-1)$ and all-dimension minimax Bargmann margin $\frac{1}{4\,\mc(A)}$, which lifts our asymmetric Borell--Weil Paley submatrix bound via Weil's 1948 character-sum theorem alone to an unconditional super-constant separation $d_{\mathrm{cert}}/d_{\mathrm{Forster/mc}}\ge c_1(\log p/\log\log p)^{1/14}\to\infty$ on $50/50$ sign-balanced flat-margin ensembles using $N=o(d^2)$ right-bank analyzer states, alongside an explicit closed-form Gauss-sum $9$-ququart realization of the conjectural $7$-vertex doubly regular tournament Paley$(8)$) and an infinite linear self-testing hierarchy from informationally complete isotropic tight frames with rigorously proved strict lower-dimension gaps, illustrated explicitly for $d=3\to 4$ by the analytically isotropic $12$th-root-phased $4$-MUB of $\mathbb{C}^3$ ($13$ states, $1.5000$ vs.\ multi-start numerical optimum $\approx 1.4493$, $+3.50\%$) and for $d=4\to 5$ by an exact $\{1,i\}$-phased Gaussian-integer $5$-MUB of $\mathbb{C}^4$ ($21$ states, $100$ ternary $\pm\frac{1}{5}$ triples, Lean-certified $U^\top U=0$, $2.5000$ vs.\ multi-start numerical optimum $\approx 2.4543$, $+1.86\%$). Using a Fourier-qutrit cyclic-shift SWAP test, the $5$-qutrit witness achieves $99.9\%$ simultaneous six-sign accuracy in $1{,}338$ total raw shots ($223$ per setting; $4{,}632$ expected raw shots for strict one-sided null certification at $\alpha<0.001$ and $99.9\%$ ideal power) and tolerates adversarial trace-distance errors up to $9.62\%$ per state. Selected finite and integer algebraic identities, explicit witnesses, and combinatorial certificates are machine-checked in zero-Mathlib Lean~4.36.0 ($70$ theorems across three modules), while the real-variable and operational arguments are proved analytically in the text.
 \end{abstract}
 
 \section{Introduction}
@@ -207,7 +210,7 @@ Under independent copies $\sigma_{ijk}=\bar{\rho}_i\otimes\bar{\rho}_j\otimes\ba
   v_0&=(1,0,0), & v_1&=(5,5,0), & v_2&=(5,3i,4), \\
   v_3&=(5,-3i,2+4i), & v_4&=(5,3i,-2+4i) & &
 \end{align*}
-beats the $1/8$ correlated-qubit ceiling on \emph{every single triple} ($\min_6=\frac{100}{729}\approx 0.137174>0.125$, $W_{\mathrm{GP}}\approx 0.86125>0.75$), certified in exact integer arithmetic in Lean~4.36.0 (\texttt{qutrit\_pythagorean\_}\allowbreak\texttt{beats\_shared\_randomness}).
+beats the $1/8$ correlated-qubit ceiling on \emph{every single triple} ($\min_6=\frac{100}{729}\approx 0.137174>0.125$, $W_{\mathrm{GP}}\approx 0.86125>0.75$), certified in exact integer arithmetic in Lean~4.36.0 (\nolinkurl{qutrit_pythagorean_beats_shared_randomness}).
 \end{remark}
 
 \section{9-Body Dimensional Contextuality from Ringel's Non-Pappus Matroid}
@@ -215,21 +218,21 @@ beats the $1/8$ correlated-qubit ceiling on \emph{every single triple} ($\min_6=
 
 Every $5$-state witness relies on a local quadratic Grassmann--Pl\"ucker violation. Can a sign table satisfy \emph{every} Grassmann--Pl\"ucker relation—and even be completely realizable by pure qubits on \emph{every} proper subset of states—yet remain globally impossible for qubits while realized by pure qutrits?
 
-Yes. Ringel's 1956 non-Pappus uniform oriented matroid $\chi_{\mathrm{Ringel}(9)}$ on $9$ points~\cite{Ringel1956} satisfies all $630/630$ rank-$3$ Grassmann--Pl\"ucker relations, yet violates Pappus's theorem on the $9$-monomial, $28$-triple degree-$7$ determinant syzygy certified over $\mathbb{Z}^3$ (hence $\mathbb{R}^3$) in \texttt{lean/}\allowbreak\texttt{RingelPappus}\allowbreak\texttt{AndCocycle1685.lean} (mask \texttt{0x81c7fe267c4}\allowbreak\texttt{fc0fb7e001}).
+Yes. Ringel's 1956 non-Pappus uniform oriented matroid $\chi_{\mathrm{Ringel}(9)}$ on $9$ points~\cite{Ringel1956} satisfies all $630/630$ rank-$3$ Grassmann--Pl\"ucker relations, yet violates Pappus's theorem on the $9$-monomial, $28$-triple degree-$7$ determinant syzygy certified over $\mathbb{Z}^3$ (and hence over $\mathbb{R}^3$) in the Lean~4 module \nolinkurl{lean/RingelPappusAndCocycle1685.lean} (bitmask \texttt{0x81c7fe267c4fc0fb7e001}).
 
 \begin{theorem}[9-Body Quantum Dimensional Contextuality]
 \label{thm:ringel9}
 Let $\chi_{\mathrm{Ringel}(9)}:\binom{[9]}{3}\to\{-1,+1\}$ be the $84$-triple Ringel$(9)$ sign table.
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
   \item \textbf{Global qubit impossibility:} No $9$ pure or arbitrarily mixed qubits $\rho_0,\dots,\rho_8\in\mathcal{D}(\mathbb{C}^2)$ can satisfy $\sgn\bigl(\mathrm{Im}\,\Tr(\rho_i\rho_j\rho_k)\bigr)=\chi_{\mathrm{Ringel}(9)}(i,j,k)$ across all $28$ triples of the Pappus syzygy (hence across all $84$ triples).
-  \item \textbf{Local $8$-qubit realizability on every deletion:} For \emph{every} deleted state $p\in\{0,\dots,8\}$, the surviving $56$-triple restriction $\chi_{\mathrm{Ringel}(9)}|_{[9]\setminus\{p\}}$ is strictly realized by $8$ pure qubits in $\mathbb{C}^2$ (with explicit single-digit $\mathbb{Z}^3$ Bloch vectors, $\max|\mathrm{coord}|\le 8$, certified across all $9\times 56=504$ triples in Lean~4.36.0 as \texttt{ringel9\_all\_9\_}\allowbreak\texttt{deletions\_realized\_in\_Z3}).
-  \item \textbf{Global $9$-qutrit realizability:} All $84/84$ signs of $\chi_{\mathrm{Ringel}(9)}$ are strictly realized by $9$ pure qutrits in $\mathbb{C}^3$, reaching continuous margin $\min_{84}|\mathrm{Im}\,\Delta|=0.04117$, high-margin integer realization $\min_{84}=0.02086$ at $\max|\mathrm{coord}|=10$, and the compact $\mathbb{Z}[i]^3$ witness in Table~\ref{tab:ringel9} ($\max|\mathrm{coord}|=4$, certified across all $84/84$ triples in Lean~4.36.0 as \texttt{qutrit\_realizes\_ringel9\_all84}).
+  \item \textbf{Local $8$-qubit realizability on every deletion:} For \emph{every} deleted state $p\in\{0,\dots,8\}$, the surviving $56$-triple restriction $\chi_{\mathrm{Ringel}(9)}|_{[9]\setminus\{p\}}$ is strictly realized by $8$ pure qubits in $\mathbb{C}^2$ (with explicit single-digit $\mathbb{Z}^3$ Bloch vectors, $\max|\mathrm{coord}|\le 8$, certified across all $9\times 56=504$ triples in Lean~4.36.0 as \nolinkurl{ringel9_all_9_deletions_realized_in_Z3}).
+  \item \textbf{Global $9$-qutrit realizability:} All $84/84$ signs of $\chi_{\mathrm{Ringel}(9)}$ are strictly realized by $9$ pure qutrits in $\mathbb{C}^3$, reaching continuous margin $\min_{84}|\mathrm{Im}\,\Delta|=0.04117$, high-margin integer realization $\min_{84}=0.02086$ at $\max|\mathrm{coord}|=10$, and the compact $\mathbb{Z}[i]^3$ witness in Table~\ref{tab:ringel9} ($\max|\mathrm{coord}|=4$, certified across all $84/84$ triples in Lean~4.36.0 as \nolinkurl{qutrit_realizes_ringel9_all84}).
 \end{enumerate}
 \end{theorem}
 
 \begin{table}[t]
 \centering
-\caption{Compact $\mathbb{Z}[i]^3$ $9$-qutrit realization ($\max|\mathrm{coord}|=4$, normalized margin $\min_{84}|\mathrm{Im}\,\Delta|=0.002801$) of all $84/84$ signs of Ringel$(9)$ (\texttt{0x81c7fe267c4fc0fb7e001}), kernel-verified in Lean~4.36.0.}
+\caption{Compact $\mathbb{Z}[i]^3$ $9$-qutrit realization ($\max|\mathrm{coord}|=4$, normalized margin $\min_{84}|\mathrm{Im}\,\Delta|=0.002801$) of all $84/84$ signs of Ringel$(9)$, kernel-verified in Lean~4.36.0.}
 \label{tab:ringel9}
 \smallskip
 \begin{tabular}{@{}cllcll@{}}
@@ -255,9 +258,10 @@ For a skew-symmetric sign matrix $S\in\{0,\pm 1\}^{K\times K}$ ($S^\top=-S$), de
 
 \begin{theorem}[Bargmann--Skew-Sign-Rank Equivalence and Constructive All-$d$ Separation]
 \label{thm:skew-sign-rank}
+\leavevmode
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
   \item \textbf{Exact equivalence:} A skew-symmetric sign pattern $S\in\{0,\pm 1\}^{K\times K}$ arises as the sign matrix of $\mathrm{Im}\,\Tr(\rho_0\rho_j\rho_k)$ for $K+1$ pure states in $\mathbb{C}^d$ (or for a pure or depolarized-pure anchor $\rho_0$ and arbitrary mixed $\rho_1,\dots,\rho_K\in\mathcal{D}(\mathbb{C}^d)$) \emph{if and only if} $\srank_\wedge(S)\le 2(d-1)$. Arbitrary fully mixed ensembles in $\mathcal{D}(\mathbb{C}^d)$ obey $\srank_\wedge(S)\le d(d-1)$.
-  \item \textbf{Constructive Forster--Hadamard witnesses (all $d$):} For any $L\times L$ Hadamard matrix $H_L\in\{\pm 1\}^{L\times L}$ (necessarily $L\in\{1,2\}$ or $4\mid L$), the $2L\times 2L$ skew-symmetric sign matrix $S_{2L}=\left(\begin{smallmatrix}T_L & H_L\\ -H_L^\top & T'_L\end{smallmatrix}\right)$ (with arbitrary $\pm 1$ skew blocks $T_L,T'_L$) obeys $\srank_\wedge(S_{2L})\ge\sqrt{L}$ unconditionally by Forster's sign-rank theorem~\cite{Forster2002}. Choosing any valid Hadamard order $L>(2r)^2$—which always exists unconditionally via Sylvester powers of two $L=2^{\lfloor\log_2(4r^2)\rfloor+1}\le 8r^2$—yields an explicit, zero-search sign table on $N=2L+1$ states impossible for any dimension with rank bound $2r$; using Sylvester $H_8$ and Paley $H_{20}, H_{44}$ gives $N=17$ for $d=2$ ($L=8$), $N=41$ for pure $d=3$ ($L=20$), and $N=89$ for arbitrary mixed $d=3$ ($L=44$).
+  \item \textbf{Constructive Forster--Hadamard witnesses (all $d$):} For any $L\times L$ Hadamard matrix $H_L\in\{\pm 1\}^{L\times L}$ (necessarily $L\in\{1,2\}$ or $4\mid L$), the $2L\times 2L$ skew-symmetric sign matrix $S_{2L}=\left(\begin{smallmatrix}T_L & H_L\\ -H_L^\top & T'_L\end{smallmatrix}\right)$ (with arbitrary $\pm 1$ skew blocks $T_L,T'_L$) obeys $\srank_\wedge(S_{2L})\ge\sqrt{L}$ unconditionally by Forster's sign-rank theorem~\cite{Forster2002}. Choosing any valid Hadamard order $L>(2r)^2$ (which always exists unconditionally via Sylvester powers of two $L=2^{\lfloor\log_2(4r^2)\rfloor+1}\le 8r^2$) yields an explicit, zero-search sign table on $N=2L+1$ states impossible for any dimension with rank bound $2r$; using Sylvester $H_8$ and Paley $H_{20}, H_{44}$ gives $N=17$ for $d=2$ ($L=8$), $N=41$ for pure $d=3$ ($L=20$), and $N=89$ for arbitrary mixed $d=3$ ($L=44$).
   \item \textbf{Exact step-by-1 pure separation ($d\to d+1$):} For every $d\ge 2$, the minimal $K_{\min}(d)$ admitting a zero-free skew sign matrix $S$ with $\srank_\wedge(S)>2(d-1)$ satisfies $\srank_\wedge(S)=2d$ exactly, yielding a sign-only witness on $N_{\mathrm{crit}}(d)=K_{\min}(d)+1$ states realized by pure states in $\mathbb{C}^{d+1}$ and impossible in $\mathbb{C}^d$. Warren's zero-set bound~\cite{Warren1968} yields $N_{\mathrm{crit}}(d)\le 30,58,87,115$ for $d=2,3,4,5$.
 \end{enumerate}
 \end{theorem}
@@ -267,6 +271,103 @@ For a skew-symmetric sign matrix $S\in\{0,\pm 1\}^{K\times K}$ ($S^\top=-S$), de
 \emph{(2)} Any skew realization $B$ of $S_{2L}$ contains an upper-right $L\times L$ submatrix realizing $H_L$; Forster's theorem gives $\rank_{\mathbb{R}}(B)\ge\rank_{\mathbb{R}}(B_{12})\ge L/\|H_L\|_{\mathrm{op}}=\sqrt{L}$.
 \emph{(3)} Deleting row and column $K_{\min}$ of $S$ leaves a matrix realized by a skew matrix $B'$ of rank $\le 2(d-1)$; restoring the last row/column via $w e_K^\top - e_K w^\top$ adds at most rank $2$, forcing $\srank_\wedge(S)=2d$, which realizes in $\mathbb{C}^{d+1}$ by~(1).
 \end{proof}
+
+\begin{theorem}[Skew-Sign-Rank Quantum Dimension Multiplication]
+\label{thm:skew-mult}
+Let $S_K\in\{0,\pm 1\}^{K\times K}$ be any zero-diagonal skew-symmetric tournament sign matrix ($S_K^\top=-S_K$), probed on $N_{\mathrm{states}} = K + 1$ quantum states via Theorem~\ref{thm:skew-sign-rank}(1).
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Monochromatic-rectangle dimension multiplication:} If $\|S_K\|_{\mathrm{op}} = (1 + o(1))\sqrt{K}$ and its monochromatic off-diagonal rectangle number satisfies $m_{\mathrm{Diag}}(S_K) \le C K^\theta$ ($\theta \in [0, \frac{1}{2})$), then the Gaussian halfspace refinement~\cite{Helminen2026Forster} yields $\srank_\wedge(S_K) \ge \srank_{\pm}^{\mathrm{free}}(S_K) \ge (4 - 4\theta - o(1))\sqrt{K}$, certifying via Theorem~\ref{thm:adjoint-rank}
+  \[
+    d_{\mathrm{pure\text{-}anchor}} \;\ge\; (2 - 2\theta - o(1))\sqrt{N_{\mathrm{states}}},
+    \qquad
+    d_{\mathrm{mixed}} \;\ge\; \bigl(\sqrt{4 - 4\theta} - o(1)\bigr)\,N_{\mathrm{states}}^{1/4}.
+  \]
+  In particular, assuming Cochrane's subgroup-sumset bound~\cite{Cochrane2026} ($\theta = \frac{2}{5}$) on the Paley skew-conference family $S_{p+1}$ ($p \equiv 3 \pmod 4$) lifts the skew-sign-rank lower bound to $\bigl(\frac{12}{5} - o(1)\bigr)\sqrt{p+1}$, slashing the asymptotic state count for certifying $d_{\mathrm{pure\text{-}anchor}} \ge d+1$ from $N = 2L + 1 \approx 8 d^2$ (Theorem~\ref{thm:skew-sign-rank}(2)) to $N = p + 2 \approx \frac{25}{36} d^2 \approx 0.694\,d^2$---an asymptotic \textbf{$11.52\times$} reduction.
+  \item \textbf{Unconditional finite all-$d$ reduction (zero Cochrane dependency):} Replacing the doubled block matrix $S_{2L}$ in Theorem~\ref{thm:skew-sign-rank}(2) directly by a skew-conference matrix $S_K$ ($\|S_K\|_{\mathrm{op}} = \sqrt{K-1}$, e.g.\ Paley $S_{p+1}$ for $p \equiv 3 \pmod 4$, or skew-Hadamard $S_{16}$) and applying the unconditional Discrete Forster bound $F(K / \srank_\wedge(S_K)) \le \sqrt{K-1}$ where $F(s) := \lfloor s\rfloor + \sqrt{s - \lfloor s\rfloor}$~\cite{Helminen2026Forster} certifies $d_{\mathrm{pure\text{-}anchor}} \ge d + 1$ on $N = K + 1$ states whenever $F\bigl(K / (2(d-1))\bigr) > \sqrt{K-1}$. This drops the required state count unconditionally across every finite $d$ by \textbf{$1.95\times\text{--}3.40\times$} (and $2\times$ asymptotically, $4 d^2$ vs.\ $8 d^2$):
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item $d=2\to 3$: $17 \to 5$ ($3.40\times$, via $S_4$);
+    \item $d=3\to 4$: $41 \to 17$ ($2.41\times$, via skew-Hadamard $S_{16}$) or $41 \to 21$ ($1.95\times$, via prime-field Paley $S_{20}$; and $41 \to 9 = 4.56\times$ conditionally on the Rajkumar--Veerathu--Mir conjecture for $S_8$ below);
+    \item $d=4\to 5$: $81 \to 33$ ($2.45\times$, via $S_{32}$); \quad $d=5\to 6$: $137 \to 61$ ($2.25\times$, via $S_{60}$);
+    \item $d=6\to 7$: $209 \to 105$ ($1.99\times$, via $S_{104}$); \quad $d=7\to 8$: $297 \to 141$ ($2.11\times$, via $S_{140}$).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} By Theorem~\ref{thm:adjoint-rank}, any pure-anchor (resp.\ arbitrary mixed) $d$-dimensional realization of $S_K$ obeys $\srank_\wedge(S_K) \le 2(d-1)$ (resp.\ $\le d(d-1)$). Combining $\srank_\wedge(S_K) \ge \srank_{\pm}^{\mathrm{free}}(S_K) \ge (4 - 4\theta - o(1))\sqrt{K}$~\cite{Helminen2026Forster} with $K = N_{\mathrm{states}} - 1$ immediately yields both dimension lower bounds. For Paley $S_{p+1}$ under~\cite{Cochrane2026} ($\theta = 2/5$, $4 - 4\theta = 12/5$), certifying $2(d-1) < \frac{12}{5}\sqrt{K}$ requires $K > (\frac{5}{6})^2(d-1)^2 = \frac{25}{36}(d-1)^2$, versus $2L + 1 \approx 8 d^2$ for $S_{2L}$, giving $8 / (25/36) = 288/25 = 11.52\times$.
+\emph{(2)} By the perturbation-free discrete Forster theorem for zero-diagonal skew matrices~\cite{Helminen2026Forster}, $\srank_\wedge(S_K) \le 2(d-1)$ forces $F(K/(2(d-1))) \le \|S_K\|_{\mathrm{op}} = \sqrt{K-1}$. Direct evaluation verifies $F(4/2)=2>\sqrt{3}$, $F(16/4)=4>\sqrt{15}$, $F(20/4)=5>\sqrt{19}$, $F(32/6)=5+3^{-1/2}>\sqrt{31}$, $F(60/8)=7+2^{-1/2}>\sqrt{59}$, $F(104/10)=10+\sqrt{0.4}>\sqrt{103}$, and $F(140/12)=11+\sqrt{2/3}>\sqrt{139}$; since $S_K$ is a real skew matrix of size $K$, its Darboux realization (Theorem~\ref{thm:skew-sign-rank}(1)) requires at most $K+1$ states.
+\end{proof}
+
+Beyond zero-diagonal tournaments, probing \emph{bipartite} triples $(0,a,b)$ between an anchor $\rho_0$, a left state bank $\{\rho_a^{(L)}\}_{a=1}^M$, and a right analyzer bank $\{\rho_b^{(R)}\}_{b=1}^N$ eliminates diagonal zeros completely and uncovers an exact duality between maximum Bargmann signal strength and margin complexity~\cite{LMSS2007}, lifting our unconditional balanced sign-rank theorem~\cite{Helminen2026Forster} directly into quantum dimension certification. Recall that for a zero-free sign matrix $A\in\{\pm 1\}^{M\times N}$, its \emph{margin complexity} is $\mc(A):=\bigl(\max_{u_a,v_b\in B^{M+N}}\min_{a,b} A_{a,b}\langle u_a,v_b\rangle\bigr)^{-1}$, which upper-bounds both Forster's spectral bound $\sqrt{MN}/\|A\|_{\mathrm{op}}$ and the $\gamma_2^\infty$ factorization bound~\cite{LMSS2007,HHPTZ2022}.
+
+\begin{theorem}[Bipartite Bargmann Equivalence, Minimax Signal--Dimension Duality, and Unconditional Super-Constant Separation]
+\label{thm:bipartite-superconst}
+Let $A\in\{\pm 1\}^{M\times N}$ be any zero-free sign matrix, probed via $M^{\mathrm{bip}}_{a,b}:=\mathrm{Im}\,\Tr\bigl(\rho_0\rho_a^{(L)}\rho_b^{(R)}\bigr)$ across an anchor $\rho_0\in\mathcal{D}(\mathcal{H})$ and two state banks $\rho_1^{(L)},\dots,\rho_M^{(L)},\rho_1^{(R)},\dots,\rho_N^{(R)}\in\mathcal{D}(\mathcal{H})$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Exact ordinary sign-rank equivalence and depolarization invariance:} Every sign $\sgn(M^{\mathrm{bip}}_{a,b})$ is invariant under global unitaries and arbitrary unknown heterogeneous depolarization $p_0,p_a^{(L)},p_b^{(R)}\in[0,1)$. Moreover, $A_{a,b}=\sgn(M^{\mathrm{bip}}_{a,b})$ is realizable on $[M]\times[N]$ by pure states in $\mathbb{C}^d$---or by a pure or depolarized-pure anchor $\rho_0$ and arbitrary mixed $\rho_a^{(L)},\rho_b^{(R)}\in\mathcal{D}(\mathbb{C}^d)$---if and only if $\srank(A)\le 2(d-1)$, i.e., $d\ge d_{\mathrm{pure\text{-}anchor}}(A):=1+\lceil\srank(A)/2\rceil$, while arbitrary mixed anchors obey $\srank(A)\le d(d-1)$, i.e., $d\ge d_{\mathrm{mixed}}(A):=\bigl\lceil\frac{1+\sqrt{1+4\,\srank(A)}}{2}\bigr\rceil$.
+  \item \textbf{All-dimension minimax Bargmann signal identity and Forster product ceiling:} Across every separable Hilbert space $\mathcal{H}$ ($d\le\infty$) and all pure or mixed states,
+  \begin{equation}
+    \gamma_{\mathrm{Barg}}(A) \;:=\; \max_{d\le\infty}\;\sup_{\rho_0,\rho_a^{(L)},\rho_b^{(R)}\in\mathcal{D}(\mathbb{C}^d)}\;\min_{(a,b)\in[M]\times[N]} A_{a,b}\,\mathrm{Im}\,\Tr\!\bigl(\rho_0\rho_a^{(L)}\rho_b^{(R)}\bigr) \;=\; \frac{1}{4\,\mc(A)},
+    \label{eq:bipartite-minimax}
+  \end{equation}
+  with the sharper per-anchor ceiling $\min_{a,b} A_{a,b}\,\mathrm{Im}\,\Tr(\rho_0\rho_a^{(L)}\rho_b^{(R)})\le \frac{\|\rho_0\|_{\mathrm{op}}}{4\,\mc(A)}$, and exact attainment $\frac{1}{4\,\mc(A)}$ on pure states in $\mathbb{C}^{1+\lceil r/2\rceil}$ whenever $\mc(A)$ is attained in $\mathbb{R}^r$. Consequently, every Forster, spectral-norm, $\gamma_2^\infty$, or margin-complexity pure-anchor dimension bound $d_{\mathrm{mc}}(A):=1+\lceil\mc(A)/2\rceil$ is locked beneath the universal margin--dimension ceiling
+  \begin{equation}
+    \bigl(d_{\mathrm{mc}}(A)-1\bigr)\,\gamma_{\mathrm{Barg}}(A) \;=\; \frac{\lceil\mc(A)/2\rceil}{4\,\mc(A)} \;\le\; \frac{1}{8} + \frac{1}{4\,\mc(A)}.
+    \label{eq:forster-product-ceiling}
+  \end{equation}
+  \item \textbf{Unconditional balanced flat-margin super-constant $\omega(1)$ separation (Weil~1948 only):} Let $p\equiv 3\pmod 4$ be prime, $M:=p+1$, and for $1\le N<M$ let $A_{p,N}\in\{\pm 1\}^{M\times N}$ be any $N$-column submatrix of the Paley Type-I Hadamard matrix $H_{p+1}$, tiled horizontally into the square $50/50$ sign-balanced matrix $B_{p,N}\in\{\pm 1\}^{M\times M}$. Explicit pure states in $\mathbb{C}^{1+\lceil N/2\rceil}$ realize both $A_{p,N}$ (on $M+N+1$ states) and $B_{p,N}$ (repeating right-bank states cyclically) with \emph{uniform flat Bargmann signal} $|\mathrm{Im}\,\Delta(\psi_0,\psi_a^{(L)},\phi_b^{(R)})|=\frac{1}{4\sqrt{N}}$ across every entry, while $\mc(B_{p,N})=\mc(A_{p,N})=\sqrt{N}$ and $M/\|B_{p,N}\|_{\mathrm{op}}=\sqrt{N}(1-O(N/M))$ cap all Forster and margin-complexity dimension bounds at $d_{\mathrm{mc}}=1+\lceil\sqrt{N}/2\rceil$. Yet by~\cite[Theorem~1.4]{Helminen2026Forster} (using Weil's 1948 character-sum bound~\cite{Weil1948} only, with zero dependence on~\cite{Cochrane2026}):
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item For every fixed $\alpha\in(0,1)$ and $N=\lfloor M^\alpha\rfloor$, observing $\sgn(M^{\mathrm{bip}}_{a,b})=(A_{p,N})_{a,b}$ certifies
+    \[
+      d_{\mathrm{pure\text{-}anchor}}(A_{p,N}) \;\ge\; 1 + \left\lceil\frac{c_*(\alpha)-o(1)}{2}\sqrt{N}\right\rceil,
+      \qquad c_*(\alpha) \;:=\; 1 + \frac{\sqrt{2}+\sqrt{1-\alpha}}{\sqrt{\alpha}},
+    \]
+    exceeding $4\times$ Forster for all $\alpha\in(0,\frac{1}{2})$ ($c_*(\frac{1}{2})=4$, $c_*(\frac{1}{9})=1+5\sqrt{2}\approx 8.071$) and cutting the required right-bank analyzer-state count $N$ at fixed certified dimension $d$ by $c_*(\alpha)^2$ ($16\times$ at $\alpha=\frac{1}{2}$, $65.1\times$ at $\alpha=\frac{1}{9}$).
+    \item Setting $\alpha(p):=3\bigl(\frac{\log\log p}{\log p}\bigr)^{1/7}$, $N(p):=\lfloor(p+1)^{\alpha(p)}\rfloor$, $B_p:=B_{p,N(p)}$, and $c_1:=\frac{1}{4\sqrt{3}}$, the sign-only Bargmann data unconditionally breach both $d_{\mathrm{mc}}$ and~\eqref{eq:forster-product-ceiling} by a super-constant factor:
+    \begin{gather}
+      \frac{d_{\mathrm{pure\text{-}anchor}}(B_p)}{d_{\mathrm{mc}}(B_p)} \;\ge\; (c_1-o(1))\!\left(\frac{\log p}{\log\log p}\right)^{1/14} \;\longrightarrow\; \infty, \nonumber\\
+      \bigl(d_{\mathrm{pure\text{-}anchor}}(B_p)-1\bigr)\,\gamma_{\mathrm{Barg}}(B_p) \;\ge\; \frac{c_1-o(1)}{8}\!\left(\frac{\log p}{\log\log p}\right)^{1/14} \;\longrightarrow\; \infty,
+      \label{eq:quantum-superconst}
+    \end{gather}
+    and $d_{\mathrm{mixed}}(B_p)/d_{\mathrm{mc}}^{\mathrm{mixed}}(B_p)\ge(\sqrt{c_1}-o(1))(\log p/\log\log p)^{1/28}\to\infty$ for arbitrary mixed states, certifying Hilbert dimension $d$ using only $N=O\bigl(d^2(\log\log d/\log d)^{1/7}\bigr)=o(d^2)$ right-bank analyzer states.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} Unitary and heterogeneous-depolarization invariance follow from Proposition~\ref{prop:depolarizing}, and the rank bounds $\srank(A)\le\rank_{\mathbb{R}}(M^{\mathrm{bip}})\le 2(d-1)$ (pure/depolarized-pure $\rho_0$) and $\le d(d-1)$ (arbitrary mixed $\rho_0$) follow directly from Theorem~\ref{thm:adjoint-rank}. Conversely, let $m:=d-1$ and suppose $\srank(A)\le 2m$, so there exist nonzero vectors $x_1,\dots,x_M,y_1,\dots,y_N\in\mathbb{R}^{2m}$ with $A_{a,b}\langle x_a,y_b\rangle_{\mathbb{R}^{2m}}>0$ for all $(a,b)\in[M]\times[N]$. Normalizing $\hat x_a:=x_a/\|x_a\|_2\in S^{2m-1}$ and $\hat y_b:=y_b/\|y_b\|_2\in S^{2m-1}$ preserves (and whenever $\|x_a\|,\|y_b\|\le 1$, weakly increases) every positive inner product. Define the real-isometric complex packing $\iota:\mathbb{R}^{2m}\to\mathbb{C}^m$ by $(\iota(z))_c:=z_{2c-1}+i z_{2c}$ ($1\le c\le m$), so $\|\iota(z)\|_{\mathbb{C}^m}=\|z\|_{\mathbb{R}^{2m}}$ and $\mathrm{Re}\langle\iota(x)|\iota(y)\rangle=\langle x,y\rangle_{\mathbb{R}^{2m}}$. Preparing in $\mathbb{C}^{m+1}=\mathbb{C}\oplus\mathbb{C}^m$ the unit vectors
+\begin{equation}
+  |\psi_0\rangle := |0\rangle, \qquad |\psi_a^{(L)}\rangle := \frac{1}{\sqrt{2}}\bigl(|0\rangle + \iota(\hat x_a)\bigr), \qquad |\phi_b^{(R)}\rangle := \frac{1}{\sqrt{2}}\bigl(|0\rangle + i\,\iota(\hat y_b)\bigr)
+  \label{eq:symplectic-packing}
+\end{equation}
+yields real overlaps $\langle\psi_0|\psi_a^{(L)}\rangle=\langle\phi_b^{(R)}|\psi_0\rangle=\frac{1}{\sqrt{2}}$ and imaginary Bargmann triple
+\[
+  \mathrm{Im}\,\Delta\bigl(\psi_0,\psi_a^{(L)},\phi_b^{(R)}\bigr) \;=\; \frac{1}{4}\mathrm{Im}\Bigl(1+i\bigl\langle\iota(\hat x_a)\big|\iota(\hat y_b)\bigr\rangle\Bigr) \;=\; \frac{1}{4}\langle\hat x_a,\hat y_b\rangle_{\mathbb{R}^{2m}},
+\]
+matching every sign of $A$ in $\mathbb{C}^d$.
+
+\emph{(2)} Applying~\eqref{eq:symplectic-packing} to a margin-optimal unit-vector realization $\hat x_a,\hat y_b\in S^{r-1}$ attaining $\mc(A)^{-1}$ (padded by one zero coordinate when $r$ is odd) achieves $\min_{a,b}A_{a,b}\,\mathrm{Im}\,\Delta\bigl(\psi_0,\psi_a^{(L)},\phi_b^{(R)}\bigr)=\frac{1}{4\,\mc(A)}$ on pure states in $\mathbb{C}^{1+\lceil r/2\rceil}$. For the universal upper bound across any separable Hilbert space $\mathcal{H}$ and arbitrary trace-class density operators $\rho_0,\rho_a^{(L)},\rho_b^{(R)}\in\mathcal{D}(\mathcal{H})$, diagonalize $\rho_0=\sum_{c\ge 1}\lambda_c|c\rangle\langle c|$ with $\lambda_1\ge\lambda_2\ge\cdots\ge 0$ ($\lambda_1=\|\rho_0\|_{\mathrm{op}}$, $\sum_{c\ge 1}\lambda_c=1$). Writing $\rho_{c,c'}:=\langle c|\rho|c'\rangle$, expanding $\Tr(\rho_0\rho^{(L)}\rho^{(R)})$ cancels all diagonal and real symmetric parts, leaving
+\[
+  \mathrm{Im}\,\Tr\!\bigl(\rho_0\rho^{(L)}\rho^{(R)}\bigr) \;=\; \sum_{1\le c<c'}(\lambda_c-\lambda_{c'})\,\mathrm{Im}\!\bigl(\overline{\rho^{(R)}_{c,c'}}\,\rho^{(L)}_{c,c'}\bigr) \;=\; \frac{1}{4}\bigl\langle u(\rho^{(L)}),\,v(\rho^{(R)})\bigr\rangle_{\mathcal{K}_{\mathbb{R}}},
+\]
+in $\mathcal{K}_{\mathbb{R}}:=\ell^2(\{(c,c'):1\le c<c'\};\mathbb{R}^2)$, where
+\[
+  u(\rho)_{c,c'}:=2\sqrt{\lambda_c-\lambda_{c'}}\,\bigl(\mathrm{Re}\,\rho_{c,c'},\,\mathrm{Im}\,\rho_{c,c'}\bigr),
+  \qquad
+  v(\rho)_{c,c'}:=2\sqrt{\lambda_c-\lambda_{c'}}\,\bigl(-\mathrm{Im}\,\rho_{c,c'},\,\mathrm{Re}\,\rho_{c,c'}\bigr).
+\] For every $\rho\in\mathcal{D}(\mathcal{H})$, positive semidefiniteness of $2\times 2$ principal minors gives $|\rho_{c,c'}|^2\le \rho_{c,c}\rho_{c',c'}=:x_c x_{c'}$ with $x_c\ge 0$ and $\sum_{c\ge 1}x_c=\Tr(\rho)=1$. Telescoping $\lambda_c-\lambda_{c'}=\sum_{k=c}^{c'-1}(\lambda_k-\lambda_{k+1})$ and exchanging the nonnegative sum via Tonelli's theorem yields, with $s_k:=\sum_{c=1}^k x_c\in[0,1]$,
+\[
+  \|u(\rho)\|_{\mathcal{K}_{\mathbb{R}}}^2 \;=\; \|v(\rho)\|_{\mathcal{K}_{\mathbb{R}}}^2 \;\le\; 4\sum_{k\ge 1}(\lambda_k-\lambda_{k+1})\,s_k(1-s_k) \;\le\; \sum_{k\ge 1}(\lambda_k-\lambda_{k+1}) \;=\; \lambda_1 \;=\; \|\rho_0\|_{\mathrm{op}} \;\le\; 1.
+\]
+Projecting $\{u(\rho_a^{(L)}),v(\rho_b^{(R)})\}$ onto their finite-dimensional real span (dimension $\le M+N$) produces vectors of norm at most $\sqrt{\|\rho_0\|_{\mathrm{op}}}$, proving $\min_{a,b}A_{a,b}\,\mathrm{Im}\,\Tr(\rho_0\rho_a^{(L)}\rho_b^{(R)})\le \frac{\|\rho_0\|_{\mathrm{op}}}{4\,\mc(A)}\le\frac{1}{4\,\mc(A)}$ and hence~\eqref{eq:bipartite-minimax}--\eqref{eq:forster-product-ceiling}.
+
+\emph{(3)} Because $A_{p,N}^\top A_{p,N}=M I_N$, choosing $\hat x_a=(A_{p,N})_{a,:}/\sqrt{N}\in S^{N-1}$ and $\hat y_b=e_b\in S^{N-1}$ in~\eqref{eq:symplectic-packing} realizes every entry of $A_{p,N}$ (and of $B_{p,N}$ by repeating right-bank states) in $\mathbb{C}^{1+\lceil N/2\rceil}$ with exact uniform magnitude $|\mathrm{Im}\,\Delta|=\frac{1}{4\sqrt{N}}$. Substituting Theorem~1.4(i)--(iii) of~\cite{Helminen2026Forster} into~(1) and~(2) yields both the $c_*(\alpha)$ curve and~\eqref{eq:quantum-superconst}.
+\end{proof}
+
+\begin{remark}[Two-Axis Accounting: Analyzer-Bank Compression vs.\ Total State Count, and Balanced vs.\ Unbalanced Regimes]
+\label{rem:state-count-vs-amplification}
+It is essential to distinguish two complementary resource metrics in Theorem~\ref{thm:bipartite-superconst}(3). First, because $M=p+1\asymp N^{1/\alpha}$ with $\alpha<1$, the \emph{total} number of distinct preparations in the rectangular protocol scales as $N_{\mathrm{states}}=M+N+1=\Theta_\alpha(d^{2/\alpha})=\omega(d^2)$ (even if $\alpha(p)\to 1^-$, suppressing the Weil column-marginal error in~\cite{Helminen2026Forster} forces $(1-\alpha)\log M\to\infty$, hence $M/N\to\infty$). Thus, when minimizing \emph{total} state count $N_{\mathrm{states}}$ at a fixed target dimension $d$, single skew-conference tournaments $S_K$ via Discrete Forster (Theorem~\ref{thm:skew-mult}(2): $4d^2$ asymptotically and $1.95\times\text{--}3.40\times$ across finite $d$) remain our sharpest unconditional choice. Conversely, in an asymmetric sender--analyzer protocol where a large uncharacterized source bank of size $M$ is tested against a small trusted or reusable right analyzer bank of size $N$, Forster and margin-complexity bounds stall identically at $\sqrt{N}$ regardless of $M$, whereas Theorem~\ref{thm:bipartite-superconst}(3) certifies $d=\omega(\sqrt{N})$ using only $N=o(d^2)$ right-bank analyzer states while preserving large per-triple signal $|\mathrm{Im}\,\Delta|=\frac{1}{4\sqrt{N}}$ ($O(N\log M)$ shots per setting). Finally, because Parts~(1)--(2) hold for arbitrary zero-free sign matrices, plugging in the sparse sign-unbalanced block-composed matrices of Hart and Hosseini~\cite{HartHosseini2026} ($+1$-entry density $k/m\to 0$, where two-sided spectral Forster collapses to $1+o(1)$; compare~\cite{HatamiHosseiniMeng2023} for partial matrices) already yields an exponential gap between $d_{\mathrm{pure\text{-}anchor}}(A)$ and $\mc(A)$; Theorem~\ref{thm:bipartite-superconst}(3) establishes that unconditional $\omega(1)$ super-constant separation persists even in the \emph{$50/50$ sign-balanced, flat-spectrum, uniform-margin} quantum regime where classical two-sided spectral Forster $M/\|B_p\|_{\mathrm{op}}$ and $\mc(B_p)$ coincide at $\sqrt{N}$.
+\end{remark}
 
 \paragraph{Explicit Closed-Form Gauss-Sum $9$-Ququart Realization of Paley$(8)$ (Conjectural $d=3$ vs.\ $d=4$ Witness).}
 Far below the explicit Forster--Hadamard bound $N=41$, let $S_8$ be the $8\times 8$ Paley$(8)$ skew-conference matrix ($S_{0j}=+1$ for $j\ge 1$, $S_{ab}=\bigl(\frac{b-a}{7}\bigr)$ on $\mathbb{F}_7$, $S_8^2=-7I_8$)---i.e., the coned $7$-vertex doubly regular tournament, which Rajkumar, Veerathu, and Mir~\cite{Rajkumar2022} explicitly conjectured to be a rank-$4$ obstruction ($\srank_\wedge(S_8)>4$). By the quadratic Gauss sum $\sum_{c=1}^6\bigl(\frac{c}{7}\bigr)\zeta_7^c=i\sqrt{7}$, the explicit unit vector $u_{\mathrm{G}}=\frac{1}{\sqrt{7}}(0,\zeta_7^0,\zeta_7^{-1},\dots,\zeta_7^{-6})^\top$ lies in the $+\sqrt{7}$ eigenspace $E_+$ of $i S_8$ with $|(u_{\mathrm{G}})_0|=0$ and $|(u_{\mathrm{G}})_k|^2=\frac{1}{7}$ ($k\ge 1$). Subtracting $u_{\mathrm{G}}u_{\mathrm{G}}^\dagger$ from the rank-$4$ projector $P_+=\frac{1}{2}(I_8+\frac{i}{\sqrt{7}}S_8)$ leaves an \emph{exact rank-$3$} Gram matrix $G_3=P_+-u_{\mathrm{G}}u_{\mathrm{G}}^\dagger$ whose every off-diagonal imaginary part satisfies
@@ -301,11 +402,11 @@ Multiplying any complex projective $2$-design $\Phi\in\mathbb{C}^{n\times m}$ by
 
 \begin{table}[t]
 \centering
-\caption{Summary of our  Bargmann dimension-witness hierarchy across Hilbert dimensions $d=2\to 5$. All linear witnesses defeat shared randomness under the common-table assumption. ($^\dagger$Multi-start numerical optima; strict inequalities $<1.5$ and $<2.5$ are proved analytically by Theorem~\ref{thm:isotropic}(3), whereas $W_{\mathrm{GP}}\le 3/4$ is exact with integer identities certified in Lean.)}
+\caption{Summary of our Bargmann dimension-witness hierarchy across Hilbert dimensions $d=2\to 5$ and all-$d$ families. All linear witnesses defeat shared randomness under the common-table assumption. ($^\dagger$Multi-start numerical optima; strict inequalities $<1.5$ and $<2.5$ are proved analytically by Theorem~\ref{thm:isotropic}(3), whereas $W_{\mathrm{GP}}\le 3/4$ is exact with integer identities certified in Lean.)}
 \label{tab:ladder}
 \smallskip
-\footnotesize
-\setlength{\tabcolsep}{2.4pt}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 Witness & States ($N$) & Lower-Dim Ceiling & Higher-Dim Value & Immunity / Gap \\
@@ -316,7 +417,9 @@ Ringel$(9)$ Non-Pappus & $9$ ($28$/$84$) & $\le 0$ ($d=2$; $9/9$ dels $\checkmar
 Paley$(8)$ Gauss-Sum Sign & $9$ ($28$ tr.) & $0/400$ rk-$4$ ($d=3$ pure) & $0.0348$ ($d=4$) & Sign-only; any $p_i$ \\
 $W_{\mathrm{MUB}_3}$ ($12$th-root $4$-MUB) & $13$ ($66$ tr.) & $<1.5$ ($1.4493^\dagger$, $d=3$+SR) & $\frac{3}{2}=1.5000$ ($d=4$) & $+3.50\%$; self-test \\
 $W_{\mathrm{MUB}_4}$ (Exact $5$-MUB) & $21$ ($100$ tr.) & $<2.5$ ($2.4543^\dagger$, $d=4$+SR) & $\frac{5}{2}=2.5000$ ($d=5$) & $+1.86\%^\dagger$; self-test \\
-Forster--Had.\ $S_{2L}$ & $2L{+}1$ ($L{>}4r^2$) & $\le 0$ (all $d$) & $>0$ (Darboux) & $17,41,89$ ($H_{8,20,44}$) \\
+Forster--Had.\ $S_{2L}$ & $2L{+}1$ ($L{>}4r^2$) & $\le 0$ (all $d$) & $>0$ (Darboux) & $17,41,81,137$ \\
+Paley $S_{p+1}$ (Thm.~\ref{thm:skew-mult}) & $p{+}2$ (Disc.\ F.) & $\le 0$ (all $d$) & $>0$ (Darboux) & $5,17/21,33,61$ ($1.95\text{--}3.4\times$) \\
+Paley $B_p$ (Thm.~\ref{thm:bipartite-superconst}) & $M{+}N{+}1$ & $d_{\mathrm{mc}}{=}1{+}\lceil\frac{\sqrt{N}}{2}\rceil$ & $\frac{1}{4\sqrt{N}}$ flat & $\ge c_1(\frac{\log p}{\log\log p})^{1/14}$ (Weil) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -328,8 +431,29 @@ The sign test assumes a trusted cyclic permutation, fixed Fourier orientation an
 Third-order Bargmann imaginary parts are directly measurable without state tomography or shared reference frames via two standard interferometric circuits (both verified on exact $54$- and $81$-dimensional density-matrix simulations in \texttt{analysis/1687\_...py}):
 \begin{itemize}[leftmargin=1.8em,itemsep=2pt]
   \item \emph{Fourier-qutrit ancilla ($C_3$-controlled shift):} Preparing a $3$-level ancilla in $|+\rangle_3$, applying $\sum_{a=0}^2 |a\rangle\langle a|\otimes C_3^{-a}$ to $\rho_i\otimes\rho_j\otimes\rho_k$, and measuring in the Fourier basis yields exact outcome probabilities $q_m=\frac{1}{3}+\frac{2}{3}\mathrm{Re}(\omega^{-m}\Delta_{ijk})$ ($m\in\{0,1,2\}$, $\omega=e^{2\pi i/3}$). The single-shot estimator $X\in\{0,+\frac{\sqrt{3}}{2},-\frac{\sqrt{3}}{2}\}$ is unbiased ($\mathbb{E}[X]=\mathrm{Im}\,\Delta_{ijk}$). On our $5$-qutrit SIC witness ($\Delta=\frac{1}{4}+\frac{i}{4\sqrt{3}}$), the exact click probabilities are $q=(\frac{1}{2},\frac{1}{3},\frac{1}{6})$—so half the shots are informative ($m\in\{1,2\}$) with a $2:1$ conditional click bias! Evaluating exact binomial tails with random tie breaking and multiplying success probabilities over all $K=6$ independent settings (sharpened in \texttt{witness\_audit.md}): $223$ raw shots per setting ($1{,}338$ total) is the exact minimum equal budget achieving $99.9\%$ simultaneous six-sign accuracy (while $55$/setting $=330$ total gives $79.57\%$); the Hoeffding union bound $\lceil\frac{3}{2\gamma_0^2(1-p_{\max})^6}\ln(K/\delta)\rceil$ is $627$ shots \emph{per setting} ($3{,}762$ total at $p_{\max}=0$); and strict one-sided hypothesis-test certification against any null setting with $\mathrm{Im}\,\Delta_{0jk}\le 0$ requires $386$ informative clicks per setting (threshold $\ge 224$), bounding false certification by $0.000934$ with $0.99901$ ideal power in $4{,}632$ expected raw shots.
-  \item \emph{Qubit ancilla (two Fredkin gates):} Applying controlled-$C_3$ from a $|+\rangle$ qubit ancilla and measuring $\sigma_Y$ yields $\langle\sigma_Y\rangle=-\mathrm{Im}\,\Delta_{ijk}$ identically, certifying all $6$ signs at $5\sigma$ per triple in $7{,}050$ total shots and violating the correlated-qubit linear bound $W_{\mathrm{GP}}\le 3/4$ at $5\sigma$ in $65{,}466$ total shots.
+  \item \emph{Qubit ancilla (two Fredkin gates) and OpenQASM 3.0 hardware circuits:} Applying controlled-$C_3$ from a $|+\rangle$ qubit ancilla and measuring $\sigma_Y$ yields $\langle\sigma_Y\rangle=-\mathrm{Im}\,\Delta_{ijk}$ identically, certifying all $6$ signs at $5\sigma$ per triple in $7{,}050$ total shots and violating the correlated-qubit linear bound $W_{\mathrm{GP}}\le 3/4$ at $5\sigma$ in $65{,}466$ total shots. The companion directory \nolinkurl{qasm_5qutrit_s4/} provides six hardware-ready $7$-qubit OpenQASM~3.0 circuits ($33$--$34$ \texttt{cx} gates each, decomposing each controlled-$C_3$ via exact $8$-CX Fredkin blocks), and \nolinkurl{simulate_qasm_depolarization.py} directly executes all six circuits on $128$-D statevectors and heterogeneous qutrit-subspace depolarizing channels ($p_i\in[0,0.5]$), verifying exact $(1-p_0)(1-p_j)(1-p_k)/(4\sqrt{3})$ scaling to $<2.3\times 10^{-16}$ alongside the symplectic complex-packing realization $|\mathrm{Im}\,\Delta|=1/(4\sqrt{N})$ and mixed-anchor Tonelli ceiling $\|u(\rho)\|^2\le\|\rho_0\|_{\mathrm{op}}$ of Theorem~\ref{thm:bipartite-superconst}. Table~\ref{tab:qasm-shots} tabulates the resulting finite-shot $d\ge 3$ certification curve across $p\in[0,0.5]$: whereas the linear correlated-qubit witness fails above $p\approx 4.68\%$, the sign-only qubit-ancilla protocol certifies $d\ge 3$ cleanly at $p=0.2$ ($14{,}106$ total shots for $99.9\%$ six-sign accuracy; $49{,}014$ for strict $\alpha<0.001$ certification) and even at $p=0.5$ ($237{,}222$ / $822{,}924$ total shots).
 \end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Exact finite-shot qubit-ancilla $d\ge 3$ certification curve verified directly on the six $7$-qubit OpenQASM~3.0 circuits in \nolinkurl{qasm_5qutrit_s4/} under qutrit-subspace depolarization $p\in[0,0.5]$ (equal shots per setting $\times 6$ settings).}
+\label{tab:qasm-shots}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$p$ & Signal $\mu(p)$ & $99\%$ six-sign (tot.) & $99.9\%$ six-sign (tot.) & Strict $\alpha<0.001$, pwr $\ge 99.9\%$ (tot.) \\
+\midrule
+$0.0$ & $0.144338$ & $409$ ($2{,}454$) & $611$ ($3{,}666$) & $2{,}138$ ($12{,}828$, $k\ge 1{,}141$) \\
+$0.1$ & $0.105222$ & $773$ ($4{,}638$) & $1{,}157$ ($6{,}942$) & $4{,}040$ ($24{,}240$, $k\ge 2{,}119$) \\
+$0.2$ & $0.073901$ & $1{,}573$ ($9{,}438$) & $2{,}351$ ($14{,}106$) & $8{,}169$ ($49{,}014$, $k\ge 4{,}225$) \\
+$0.3$ & $0.049508$ & $3{,}509$ ($21{,}054$) & $5{,}245$ ($31{,}470$) & $18{,}217$ ($109{,}302$, $k\ge 9{,}318$) \\
+$0.4$ & $0.031177$ & $8{,}851$ ($53{,}106$) & $13{,}237$ ($79{,}422$) & $45{,}918$ ($275{,}508$, $k\ge 23{,}291$) \\
+$0.5$ & $0.018042$ & $26{,}439$ ($158{,}634$) & $39{,}537$ ($237{,}222$) & $137{,}154$ ($822{,}924$, $k\ge 69{,}150$) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Sharp Adversarial Trace-Distance Robustness.}
 Beyond depolarizing noise, arbitrary coherent or non-unital state-preparation errors $\tilde{\rho}_a$ are controlled by the sharp trace-distance Lipschitz bound: since $\|-i[A,B]\|_{\mathrm{op}}\le\frac{1}{2}$ for all $A,B\in\mathcal{D}(\mathbb{C}^d)$, telescoping $\tilde{\rho}_i\tilde{\rho}_j\tilde{\rho}_k-\rho_i\rho_j\rho_k$ gives
@@ -341,10 +465,10 @@ Beyond depolarizing noise, arbitrary coherent or non-unital state-preparation er
 Thus no adversarial state-preparation perturbation below $D_{\mathrm{tr}}(\tilde{\rho}_a,\rho_a)<\frac{1}{6\sqrt{3}}\approx 9.62\%$ per state can flip a single sign of our $5$-qutrit SIC witness, and Ringel$(9)$ ($\gamma_0=0.0412$) tolerates $2.74\%$ adversarial trace-distance error per state.
 
 \paragraph{Machine-Checked Zero-Mathlib Lean 4.36.0 Verification.}
-Selected integer certificates and finite examples use standalone Lean~4.36.0. The real-variable reductions and operational interpretation require the arguments above. Pinned sources include the \href{https://github.com/jounih/ramanujan-mining/blob/d2eea0e8b90318085b345c74bb308c5689ec04eb/analysis/1687_bargmann_chirotope_dimension_witnesses_and_2i_icosians.py}{numerical probe} and the two linked modules below.
+Selected integer certificates and finite examples use standalone Lean~4.36.0, archived publicly at \url{https://github.com/jounih/bargmann-oriented-matroid-dimension-witnesses}. The real-variable reductions and operational interpretation require the arguments above. Companion files include the numerical verification and OpenQASM~3.0 scripts in \texttt{analysis/} and the three Lean modules below:
 \begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
-  \item \href{https://github.com/jounih/ramanujan-mining/blob/d2eea0e8b90318085b345c74bb308c5689ec04eb/lean/BargmannDimensionWitness1687.lean}{BargmannDimensionWitness1687} ($26$ theorems): exact $2\times 2$ Bloch--Bargmann and heterogeneous depolarizing identity (\texttt{qubit\_bargmann\_}\allowbreak\texttt{im\_eq\_det3}), universal $4\times 4$ qubit Pfaffian vanishing and $S_4$ impossibility (\texttt{qubit\_gp\_}\allowbreak\texttt{pfaffian\_vanishes}, \texttt{qubit\_cannot\_}\allowbreak\texttt{realize\_S4}), explicit $\mathbb{Z}[i]^3$ $5$-qutrit $S_4$ witness and Pythagorean witness beating $1/8$ on all $6$ triples (\texttt{qutrit\_realizes\_}\allowbreak\texttt{S4\_exact}, \texttt{qutrit\_pythagorean\_}\allowbreak\texttt{beats\_shared\_}\allowbreak\texttt{randomness}), all four Book-proof identities and the master qubit+SR ceiling $W_{\mathrm{GP}}\le 3/4$ (\texttt{wgp\_qubit\_}\allowbreak\texttt{ceiling\_exact}), the all-dimension integer Cauchy--Schwarz Tsirelson bound $W_{\mathrm{GP}}\le\sqrt{3}/2$ (\texttt{tsirelson\_S4\_}\allowbreak\texttt{universal\_}\allowbreak\texttt{all\_dim}), and both halves of Ringel$(9)$ contextuality (\texttt{qutrit\_realizes\_}\allowbreak\texttt{ringel9\_}\allowbreak\texttt{all84} on all $84/84$ triples + \texttt{ringel9\_all\_9\_}\allowbreak\texttt{deletions\_}\allowbreak\texttt{realized\_in\_Z3} on all $9\times 56=504$ triples).
-  \item \href{https://github.com/jounih/ramanujan-mining/blob/d2eea0e8b90318085b345c74bb308c5689ec04eb/lean/RingelPappusAndCocycle1685.lean}{RingelPappusAndCocycle1685} ($35$ theorems): universal $9$-monomial integer Pappus syzygy and integer impossibility (strict signs extend this to $\mathbb{R}^3$ by rational approximation and denominator clearing) of \texttt{ringel9Mask} (\texttt{ringel9\_not\_realizable}).
+  \item \texttt{lean/BargmannDimensionWitness1687.lean} ($26$ theorems): exact $2\times 2$ Bloch--Bargmann and heterogeneous depolarizing identity (\nolinkurl{qubit_bargmann_im_eq_det3}), universal $4\times 4$ qubit Pfaffian vanishing and $S_4$ impossibility (\nolinkurl{qubit_gp_pfaffian_vanishes}, \nolinkurl{qubit_cannot_realize_S4}), explicit $\mathbb{Z}[i]^3$ $5$-qutrit $S_4$ witness and Pythagorean witness beating $1/8$ on all $6$ triples (\nolinkurl{qutrit_realizes_S4_exact}, \nolinkurl{qutrit_pythagorean_beats_shared_randomness}), all four Book-proof identities and the master qubit+SR ceiling $W_{\mathrm{GP}}\le 3/4$ (\nolinkurl{wgp_qubit_ceiling_exact}), the all-dimension integer Cauchy--Schwarz Tsirelson bound $W_{\mathrm{GP}}\le\sqrt{3}/2$ (\nolinkurl{tsirelson_S4_universal_all_dim}), and both halves of Ringel$(9)$ contextuality (\nolinkurl{qutrit_realizes_ringel9_all84} on all $84/84$ triples + \nolinkurl{ringel9_all_9_deletions_realized_in_Z3} on all $9\times 56=504$ triples).
+  \item \texttt{lean/RingelPappusAndCocycle1685.lean} ($35$ theorems): universal $9$-monomial integer Pappus syzygy and integer impossibility (strict signs extend this to $\mathbb{R}^3$ by rational approximation and denominator clearing) of \texttt{ringel9Mask} (\texttt{ringel9\_not\_realizable}).
   \item \texttt{lean/BargmannExactMUB4AndHadamard1693.lean} ($9$ theorems): exact Gaussian-integer verification of the $21$-state $\{1,i\}$-phased $5$-MUB isotropic tight frame in $\mathbb{C}^4$ ($U^\dagger U=I_4$, $U^\top U=0$, ternary $5S\in\{-1,0,+1\}^{20\times 20}$ on $100$ triples, exact rank-$16$ $2$-design Gram spectrum), plus exact Hadamard orthogonality $H_L H_L^\top=L I_L$ for Sylvester $H_8$ and Paley $H_{20}, H_{44}$ ($N=17,41,89$).
 \end{enumerate}
 
@@ -364,6 +488,13 @@ We have shown that the algebraic signs of third-order Bargmann invariants define
 \bibitem{Ringel1956} G.~Ringel, \emph{Teilungen der Ebene durch Geraden oder topologische Geraden}, Math.\ Z.\ \textbf{64}, 79--102 (1956).
 \bibitem{Bjorner1999} A.~Bj\"orner, M.~Las Vergnas, B.~Sturmfels, N.~White, and G.~M.~Ziegler, \emph{Oriented Matroids}, 2nd ed., Cambridge University Press (1999).
 \bibitem{Forster2002} J.~Forster, \emph{A linear lower bound on the unbounded error probabilistic communication complexity}, J.\ Comput.\ Syst.\ Sci.\ \textbf{65}, 612--625 (2002).
+\bibitem{Cochrane2026} A.~Cochrane, \emph{Breaking the square-root barrier for Paley cliques and bilinear character sums}, preprint, \texttt{arXiv:2612.36673v1} (2026).
+\bibitem{Helminen2026Forster} J.~Helminen, \emph{Beyond Forster's constant: Super-constant sign-rank separation via spectral nets and Gaussian halfspace rounding}, companion manuscript (2026).
+\bibitem{Weil1948} A.~Weil, \emph{On some exponential sums}, Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{34}, 204--207 (1948).
+\bibitem{LMSS2007} N.~Linial, S.~Mendelson, G.~Schechtman, and A.~Shraibman, \emph{Complexity measures of sign matrices}, Combinatorica \textbf{27}, 439--463 (2007).
+\bibitem{HHPTZ2022} H.~Hatami, P.~Hatami, W.~Pires, R.~Tao, and Y.~Zhao, \emph{Lower bound methods for sign-rank and their limitations}, in \emph{Approximation, Randomization, and Combinatorial Optimization (APPROX/RANDOM 2022)}, LIPIcs vol.\ 245, Art.\ 22 (2022).
+\bibitem{HatamiHosseiniMeng2023} H.~Hatami, K.~Hosseini, and X.~Meng, \emph{A Borsuk--Ulam lower bound for sign-rank and its applications}, in \emph{Proceedings of the 55th Annual ACM Symposium on Theory of Computing (STOC 2023)}, pp.\ 463--471 (2023).
+\bibitem{HartHosseini2026} M.~Hart and K.~Hosseini, \emph{An exponential separation between sign-rank and margin complexity}, Electronic Colloquium on Computational Complexity, Report TR26-306 (2026).
 \bibitem{Rajkumar2022} A.~Rajkumar, V.~Veerathu, and A.~B.~Mir, \emph{A theory of tournament representations}, in \emph{Proceedings of the Tenth International Conference on Learning Representations (ICLR 2022)} (2022).
 \bibitem{Renes2004} J.~M.~Renes, R.~Blume-Kohout, A.~J.~Scott, and C.~M.~Caves, \emph{Symmetric informationally complete quantum measurements}, J.\ Math.\ Phys.\ \textbf{45}, 2171--2180 (2004).
 \bibitem{Warren1968} H.~E.~Warren, \emph{Lower bounds for approximation by nonlinear manifolds}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{133}, 167--178 (1968).
